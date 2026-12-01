@@ -98,9 +98,15 @@ Random Forest Forecasting Model
               Environmental Insight
 ```
 
+## Demo Video
+
+[![AirAware demo preview](docs/demo/preview.png)](docs/demo/airaware-demo.mp4)
+
+A 49-second offline demo recorded from real command output on `main` (click the image to play). It shows the plain-language summaries from Good to Very Poor with trust lines, the clear error messages, the headline result reproduced from the checked-in model (MAE 16.41 vs 18.81 for "tomorrow = today"), and the full offline test suite passing. It runs without an OpenAQ key, so it contains no live-data scene. It does not show the model working on unseen cities or live stations, because that is not yet proven.
+
 ## Live Demo
 
-**Public app:** https://airaware-india-s5nokzxaczphwtyzwhscug.streamlit.app/
+**Public app:** https://airaware-india-s5nokzxacpzhwtvzwhscug.streamlit.app/
 
 The Streamlit Community Cloud app was verified in a private/incognito browser session without a sign-in prompt. Live observations and forecasts depend on the availability and freshness of the upstream monitoring data.
 

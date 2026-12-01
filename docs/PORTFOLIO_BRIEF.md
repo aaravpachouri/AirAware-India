@@ -2,7 +2,7 @@
 
 **Project type:** Independent environmental machine-learning research and deployed software prototype  
 **Repository:** https://github.com/aaravpachouri/AirAware-India  
-**Live application:** https://airaware-india-s5nokzxaczphwtyzwhscug.streamlit.app/  
+**Live application:** https://airaware-india-s5nokzxacpzhwtvzwhscug.streamlit.app/  
 **Primary stack:** Python, Streamlit, Pandas, NumPy, scikit-learn, OpenAQ API, GitHub Actions
 
 ## One-sentence summary
