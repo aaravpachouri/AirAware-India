@@ -1526,6 +1526,36 @@ def get_latest_measurements(
 # TIME-AVERAGED LIVE AQI INPUTS
 # ============================================================
 
+_SENSOR_FETCH_WORKERS = 4
+
+
+def _fetch_sensor_hours(sensor_ids, start, end, history_days):
+    """Return {sensor_id: response dict or Exception}, fetched concurrently."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def fetch(sensor_id):
+        try:
+            return _get(
+                f"/sensors/{sensor_id}/hours",
+                params={
+                    "datetime_from": start.isoformat(),
+                    "datetime_to": end.isoformat(),
+                    "limit": 1000 if history_days > 1 else 100,
+                    "page": 1,
+                },
+            )
+        except Exception as exc:  # reported per sensor by the caller
+            return exc
+
+    ids = list(sensor_ids)
+    if len(ids) <= 1:
+        return {sid: fetch(sid) for sid in ids}
+    workers = max(1, min(_SENSOR_FETCH_WORKERS, len(ids)))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return dict(zip(ids, pool.map(fetch, ids)))
+
+
+
 def get_cpcb_averaged_air_quality(
     location_id: int,
     location: dict | None = None,
@@ -1562,6 +1592,21 @@ def get_cpcb_averaged_air_quality(
     history_days = max(1, min(int(history_days), 40))
     start = end - timedelta(days=history_days)
 
+    # Fetch every sensor's hourly series concurrently. A station can have a
+    # dozen sensors and each request used to wait for the previous one, so a
+    # station switch took minutes when OpenAQ was slow. Results are keyed by
+    # sensor and consumed in the original order, so output is unchanged.
+    sensor_responses = _fetch_sensor_hours(
+        [
+            sensor_id
+            for sensor_id, (mapped, _unit) in mapping.items()
+            if mapped in ("pm25", "pm10", "no2", "so2", "o3", "co")
+        ],
+        start,
+        end,
+        history_days,
+    )
+
     observations: dict[str, list[dict[str, Any]]] = {}
     diagnostics: dict[str, dict[str, Any]] = {}
     for pollutant in ("pm25", "pm10", "no2", "so2", "o3", "co"):
@@ -1580,15 +1625,9 @@ def get_cpcb_averaged_air_quality(
         }
         for sensor_id, unit in sensors:
             try:
-                response = _get(
-                    f"/sensors/{sensor_id}/hours",
-                    params={
-                        "datetime_from": start.isoformat(),
-                        "datetime_to": end.isoformat(),
-                        "limit": 1000 if history_days > 1 else 100,
-                        "page": 1,
-                    },
-                )
+                response = sensor_responses[sensor_id]
+                if isinstance(response, Exception):
+                    raise response
                 diagnostic["requests_succeeded"] += 1
                 records = response.get("results", [])
                 diagnostic["hourly_records_returned"] += len(records)
