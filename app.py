@@ -54,6 +54,7 @@ from live_air import (
 )
 
 from live_forecast_features import build_live_forecast_features
+from plain_summary import explain_error, summarize_air
 import station_forecast as _station_forecast
 
 predict_station_forecast = _station_forecast.predict_station_forecast
@@ -3663,7 +3664,7 @@ if page == "Latest Air":
 
     if selected_location is None:
 
-        st.error("No monitoring station is currently available.")
+        st.error(explain_error("no_stations"))
 
         st.stop()
 
@@ -3681,7 +3682,7 @@ if page == "Latest Air":
 
     except Exception as error:
 
-        st.error("Unable to retrieve monitoring data.")
+        st.error(explain_error("no_data"))
 
         st.code(str(error))
 
@@ -4459,6 +4460,17 @@ if page == "Latest Air":
 
 
 
+        _plain = summarize_air(
+            current_aqi,
+            age_hours=live.get("age_hours"),
+            subindices=live_subindices,
+            basis="hourly" if hourly_aqi is not None else "snapshot",
+        )
+        _driver = (
+            f" Main driver: {_plain['main_pollutant']}."
+            if _plain["main_pollutant"] else ""
+        )
+        st.caption(f"{_plain['trust_line']}{_driver}")
     else:
 
         st.info(
