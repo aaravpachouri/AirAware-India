@@ -514,7 +514,7 @@ The project is deployed as an interactive Streamlit application and maintained a
 
 ## License
 
-No repository license is currently declared. Public visibility does not itself grant permission to reuse or redistribute the source; add a license only after choosing the intended terms.
+Released under the [MIT License](LICENSE). The historical dataset and OpenAQ data keep their own terms; see the [data card](docs/DATA_CARD.md).
 
 ---
 
