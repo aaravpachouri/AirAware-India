@@ -4,6 +4,38 @@
 
 AirAware India is a research-oriented environmental ML platform that combines historical Indian air-quality data, short-term AQI forecasting, live monitoring-station data, and a public-facing dashboard.
 
+## At a Glance
+
+**What it is.** A research project that forecasts next-day air quality (AQI) for Indian cities from historical data, reads live monitoring-station data from OpenAQ, and explains the result in plain language on a Streamlit dashboard.
+
+**What the evidence shows (and does not show):**
+
+| Question | Honest answer |
+|---|---|
+| Does the model beat "tomorrow = today" on later dates? | Yes, on the historical city-day test: MAE **16.41** vs **18.81** AQI points (about 13% lower), R² 0.890. |
+| Does it work on cities it never saw? | **Not shown.** On a six-city holdout it did not beat persistence (28.25 and 24.64 vs 22.19). |
+| Is it validated at live stations? | **Not yet.** The station-level model did not beat its baseline, so its forecast is switched off (`status: baseline_not_beaten`). A public ledger is collecting same-station evidence. |
+| Are live AQI numbers official? | **No.** They are OpenAQ-derived research estimates, not CPCB readings. |
+
+Numbers come from a leakage-controlled, reproducible pipeline that CI re-runs. Details: [research report](docs/AirAware_Research_Report.md), [protocol](docs/RESEARCH_PROTOCOL.md), [data card](docs/DATA_CARD.md).
+
+### Quick start (no API key needed)
+
+```bash
+git clone https://github.com/aaravpachouri/AirAware-India.git
+cd AirAware-India
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt                  # Python 3.12 matches CI
+
+python -m pytest -q tests                            # full regression suite, offline
+python src/evaluate_saved_model.py                   # reproduces the headline MAE/R2 above
+python src/plain_summary.py --aqi 180 --age 3 --subindex pm25=180 --tomorrow 150
+```
+
+The last command prints the plain-language summary the dashboard uses: category, advice, main pollutant, a "how far to trust this" line and tomorrow's outlook. Add an OpenAQ key to see live data (see [Run Locally](#run-locally)); the dashboard itself is `streamlit run app.py`.
+
+Model files (about 220 MB) are stored with Git LFS, so install [Git LFS](https://git-lfs.com) before cloning.
+
 ## Why AirAware?
 
 Air-quality datasets are useful for research, but raw pollutant measurements are difficult for most people to interpret.
