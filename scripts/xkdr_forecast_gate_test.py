@@ -27,7 +27,8 @@ def regional(t):  # mean AQI by 2-degree cell at hour t
     s=np.bincount(cellid[ok],v[ok],minlength=cellid.max()+1); n=np.bincount(cellid[ok],minlength=cellid.max()+1)
     r=np.where(n>0,s/np.maximum(n,1),np.nan); return r[cellid]
 import os
-CACHE=f'/tmp/fc/frame_h{H}.parquet'
+WORK=os.environ.get('XKDR_WORK_DIR','/tmp')
+CACHE=f'{WORK}/frame_h{H}.parquet'
 rows=[]
 first_dt=pd.Timestamp(t0,unit='s',tz='UTC')
 for t in (range(48,T-24*H) if not os.path.exists(CACHE) else []):
@@ -74,4 +75,4 @@ ms=metrics(ste,fit_pred(st,ste))
 res['temporal']=mt; res['station_holdout']=ms
 res['temporal_pass']=mt['improvement_pct']>=5; res['station_pass']=ms['improvement_pct']>=5; res['PASS']=res['temporal_pass'] and res['station_pass']
 res['train_rows_temporal']=len(ttr); res['test_window']=[str(tte.issued.min()),str(tte.issued.max())]
-print(json.dumps(res,indent=1)); json.dump(res,open(f'/tmp/fc/result_h{H}.json','w'),indent=1)
+print(json.dumps(res,indent=1)); json.dump(res,open(f'{WORK}/result_h{H}.json','w'),indent=1)

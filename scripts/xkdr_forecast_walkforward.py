@@ -1,7 +1,7 @@
-import pandas as pd,numpy as np,math,json
+import os,pandas as pd,numpy as np,math,json
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error as mae
-H=2; fr=pd.read_parquet('/tmp/fc/frame_h2.parquet')
+H=2; fr=pd.read_parquet(os.environ.get('XKDR_WORK_DIR','/tmp')+'/frame_h2.parquet')
 F=[c for c in fr.columns if c not in('station','issued','y','sid')]
 out=[]
 for m0 in pd.date_range('2025-12-01','2026-09-01',freq='MS',tz='UTC'):
