@@ -11,6 +11,8 @@ import joblib
 
 import pandas as pd
 
+import time as _aa_t
+_AA_T0 = _aa_t.perf_counter()
 import streamlit as st
 
 import streamlit.components.v1 as components
@@ -3525,6 +3527,11 @@ def _set_monitoring_station(label: str) -> None:
     st.session_state["monitoring_station_selector"] = label
 
 
+import time as _aa_time
+_AA_STAMPS = [("script_start_to_sidebar_done", _aa_time.perf_counter())]
+def _aa_stamp(name):
+    _AA_STAMPS.append((name, _aa_time.perf_counter()))
+
 selected_location = None
 
 
@@ -3708,6 +3715,7 @@ if page == "Latest Air":
 
     try:
 
+        _aa_stamp("load_air")
         live = load_location_air(
 
             selected_location["id"],
@@ -3765,6 +3773,7 @@ if page == "Latest Air":
     hourly_error = None
 
     try:
+        _aa_stamp("load_hourly")
         hourly_result = load_hourly_aqi(selected_location["id"])
         hourly_aqi = safe_float(hourly_result.get("aqi"))
         hourly_subindices = hourly_result.get("subindices", {}) or {}
@@ -3798,6 +3807,7 @@ if page == "Latest Air":
     # the experimental model has a labelled thin-input mode for those stations.
     if True:
         try:
+            _aa_stamp("forecast")
             station_forecast = predict_station_forecast(
                 int(selected_location["id"]),
                 additional_observations=(
@@ -3829,6 +3839,7 @@ if page == "Latest Air":
     )
     movement_result = {"available": False, "reason": "Two comparable 24-hour AQI windows are needed."}
     try:
+        _aa_stamp("movement")
         movement_result = calculate_station_aqi_movement(
             int(selected_location["id"]),
             additional_observations=(
@@ -3842,6 +3853,7 @@ if page == "Latest Air":
     # Unvalidated dates remain visible as such; no recursive/fabricated values.
     monthly_outlook = {"available": False, "days": [], "reason": "Monthly model is still accumulating validated station history."}
     try:
+        _aa_stamp("outlook")
         monthly_outlook = predict_remaining_month(
             int(selected_location["id"]),
             additional_observations=(
@@ -3888,6 +3900,7 @@ if page == "Latest Air":
         f"hourly {_FETCH_SECONDS.get(('hourly', _sid_key), 'n/a')} s."
     )
 
+    _aa_stamp("hero")
     render_animated_hero(
 
         current_aqi=current_aqi,
@@ -5196,3 +5209,13 @@ st.caption(
     "AirAware India • ML + Environmental Data Research Prototype"
 
 )
+
+
+if page == "Latest Air" and _AA_STAMPS:
+    _aa_prev = _AA_T0
+    _aa_parts = []
+    for _aa_name, _aa_t_ in _AA_STAMPS:
+        _aa_parts.append(f"{_aa_name} +{_aa_t_ - _aa_prev:.1f}s")
+        _aa_prev = _aa_t_
+    _aa_parts.append(f"rest_of_page +{_aa_time.perf_counter() - _aa_prev:.1f}s")
+    st.caption("Server render stages (this run): " + ", ".join(_aa_parts))
