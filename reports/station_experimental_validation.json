@@ -30,27 +30,53 @@
   "minimum_required_improvement_pct": 5,
   "model": "HistGradientBoostingRegressor (absolute error, depth 2, 300 iterations, lr 0.05), delta target shrunk 50% toward persistence",
   "note": "Experimental research estimate. Beats the best baseline on both holdouts but by less than the project's 5% bar, on about nine test days. Not an official CPCB forecast.",
+  "rows_only_in_thin_rule": 99853,
   "schema_version": 1,
   "station_holdout": {
-    "best_baseline_mae": 24.512,
-    "improvement_over_best_baseline_pct": 2.161,
-    "model_mae": 23.982,
-    "persistence_mae": 24.512,
-    "samples": 473,
-    "stations": 94,
-    "three_day_mean_mae": 29.724
+    "best_baseline_mae": 26.904,
+    "improvement_over_best_baseline_pct": 2.152,
+    "model_mae": 26.325,
+    "persistence_mae": 26.904,
+    "samples": 590,
+    "stations": 96,
+    "three_day_mean_mae": 31.163
   },
-  "stations": 476,
+  "stations": 478,
   "status": "experimental_small_edge",
   "temporal_holdout": {
-    "best_baseline_mae": 25.771,
-    "improvement_over_best_baseline_pct": 2.816,
-    "model_mae": 25.045,
-    "persistence_mae": 25.771,
-    "samples": 2393,
-    "stations": 451,
-    "three_day_mean_mae": 29.787
+    "best_baseline_mae": 26.447,
+    "improvement_over_best_baseline_pct": 2.569,
+    "model_mae": 25.768,
+    "persistence_mae": 26.447,
+    "samples": 3288,
+    "stations": 467,
+    "three_day_mean_mae": 30.032
   },
-  "temporal_split_utc": "2026-11-21T07:00:00+00:00",
-  "training_rows": 288817
+  "temporal_split_utc": "2026-11-20T18:00:00+00:00",
+  "thin_input_rule": {
+    "min_hours_per_pollutant_in_24h": 8,
+    "min_pollutants": 2,
+    "strict_rule": "16 hours, 3 pollutants"
+  },
+  "thin_only_slice": {
+    "station": {
+      "best_baseline_mae": 46.139,
+      "improvement_over_best_baseline_pct": -0.193,
+      "model_mae": 46.228,
+      "persistence_mae": 47.37,
+      "samples": 53,
+      "stations": 34,
+      "three_day_mean_mae": 46.139
+    },
+    "temporal": {
+      "best_baseline_mae": 28.321,
+      "improvement_over_best_baseline_pct": 2.293,
+      "model_mae": 27.671,
+      "persistence_mae": 28.321,
+      "samples": 597,
+      "stations": 261,
+      "three_day_mean_mae": 30.959
+    }
+  },
+  "training_rows": 388670
 }

@@ -537,3 +537,8 @@ on the OpenAQ station history. Latest result (`reports/station_experimental_vali
 baseline on the chronological holdout and +2.2% on unseen stations, about nine test days. That is below the project's
 5% validation bar, so the Latest Air page labels it "experimental" and the strict report
 (`reports/station_model_validation.json`) stays closed. It is not an official CPCB forecast.
+
+### Thin-input mode and speed (experimental station forecast)
+
+- **Thin input.** If a station fails the normal coverage rule (16 hours in the last 24 for 3+ pollutants), the experimental model can still run when there are at least 8 hours for 2+ pollutants including PM2.5 or PM10. The app labels this "Tomorrow · experimental ML · thin input". On held-out rows the strict rule would have rejected, the edge is about +2.3% on later dates and about -0.2% (a tie, 53 samples) on unseen stations. Rough research estimate only. See `thin_only_slice` in `reports/station_experimental_validation.json`.
+- **Speed.** The nationwide station history is parsed once per process into compact arrays (and warmed in the background at app start) instead of being re-read for every forecast, movement and outlook call.

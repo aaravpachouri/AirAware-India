@@ -5,9 +5,12 @@ OpenAQ-derived CPCB-style research estimate, not an official CPCB reading.
 """
 from __future__ import annotations
 
+import array
 import gzip
 import json
 import math
+import os
+import threading
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -30,6 +33,10 @@ LONG_WINDOW = {"pm25", "pm10", "no2", "so2"}
 MIN_HOURS = 16
 MIN_POLLUTANTS = 3
 MIN_HISTORY_DAYS = 30
+# Thin-input mode (experimental model only): looser coverage so more stations
+# can show an estimate. Always labelled as thin input in the app.
+THIN_MIN_HOURS = 8
+THIN_MIN_POLLUTANTS = 2
 
 # Continuous CPCB-style breakpoints avoid artificial gaps between integer bands.
 BREAKPOINTS = {
@@ -63,6 +70,72 @@ def _utc(value: Any) -> datetime:
     return stamp.astimezone(timezone.utc)
 
 
+_HISTORY_INDEX: dict = {}
+_HISTORY_LOCK = threading.Lock()
+
+
+def _history_index(path: Path):
+    """Parse the nationwide history once per process into compact columns.
+
+    Reading and JSON-decoding the whole file for every station request is what
+    made each station switch take a minute. This keeps ~25 bytes per reading
+    (not Python objects) and is rebuilt only if the file changes.
+    """
+    stat = os.stat(path)
+    key = (str(path), stat.st_mtime_ns, stat.st_size)
+    with _HISTORY_LOCK:
+        cached = _HISTORY_INDEX.get("index")
+        if cached and cached[0] == key:
+            return cached[1]
+        columns = {"s": array.array("q"), "se": array.array("q"), "p": array.array("b"),
+                   "t": array.array("d"), "v": array.array("d")}
+        pidx = {name: i for i, name in enumerate(POLLUTANTS)}
+        opener = gzip.open if path.suffix == ".gz" else open
+        with opener(path, "rt", encoding="utf-8") as handle:
+            for line_no, line in enumerate(handle, 1):
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                    station = int(row["station_id"])
+                    sensor = int(row["sensor_id"])
+                    pollutant = str(row["pollutant"]).lower()
+                    value = float(row["value"])
+                    stamp = _utc(row["timestamp"])
+                except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+                    raise ValueError(f"Invalid station history at line {line_no}") from exc
+                if pollutant not in pidx or not math.isfinite(value) or value < 0:
+                    continue
+                columns["s"].append(station); columns["se"].append(sensor)
+                columns["p"].append(pidx[pollutant]); columns["t"].append(stamp.timestamp())
+                columns["v"].append(value)
+        arrays = {k: np.frombuffer(v, dtype=v.typecode) if len(v) else np.array([], dtype="d")
+                  for k, v in columns.items()}
+        order = np.argsort(arrays["s"], kind="stable")
+        arrays = {k: v[order] for k, v in arrays.items()}
+        _HISTORY_INDEX["index"] = (key, arrays)
+        return arrays
+
+
+def _read_history_cached(path: Path, station_id: int) -> list[dict]:
+    arrays = _history_index(path)
+    lo = int(np.searchsorted(arrays["s"], station_id, side="left"))
+    hi = int(np.searchsorted(arrays["s"], station_id, side="right"))
+    rows = []
+    for sensor, p, stamp, value in zip(arrays["se"][lo:hi].tolist(), arrays["p"][lo:hi].tolist(),
+                                       arrays["t"][lo:hi].tolist(), arrays["v"][lo:hi].tolist()):
+        rows.append({"station_id": station_id, "sensor_id": sensor, "pollutant": POLLUTANTS[p],
+                     "value": value, "timestamp": datetime.fromtimestamp(stamp, timezone.utc)})
+    return rows
+
+
+def warm_history_cache(path: Path = DEFAULT_HISTORY) -> None:
+    """Build the in-process history index ahead of the first station request."""
+    path = Path(path)
+    if path.exists():
+        _history_index(path)
+
+
 def read_history(path: Path = DEFAULT_HISTORY, *, station_id: int | None = None) -> list[dict]:
     """Read station history, optionally retaining only one station in memory.
 
@@ -74,6 +147,8 @@ def read_history(path: Path = DEFAULT_HISTORY, *, station_id: int | None = None)
     if not path.exists():
         return []
     requested_station = int(station_id) if station_id is not None else None
+    if requested_station is not None:
+        return _read_history_cached(path, requested_station)
     rows = []
     opener = gzip.open if path.suffix == ".gz" else open
     with opener(path, "rt", encoding="utf-8") as handle:
@@ -142,7 +217,9 @@ def _subindex(pollutant: str, concentration: float) -> float | None:
     return 500.0 if concentration > BREAKPOINTS[pollutant][-1][1] else None
 
 
-def aqi_for_window(series: dict[str, dict[datetime, float]], anchor: datetime) -> tuple[float | None, dict[str, float]]:
+def aqi_for_window(series: dict[str, dict[datetime, float]], anchor: datetime, *,
+                   min_hours: int = MIN_HOURS,
+                   min_pollutants: int = MIN_POLLUTANTS) -> tuple[float | None, dict[str, float]]:
     """AQI from [anchor-24h, anchor), with coverage gates and 8h CO/O3 means."""
     anchor = _utc(anchor).replace(minute=0, second=0, microsecond=0)
     start = anchor - timedelta(hours=24)
@@ -151,7 +228,7 @@ def aqi_for_window(series: dict[str, dict[datetime, float]], anchor: datetime) -
     for pollutant in POLLUTANTS:
         values = {hour: value for hour, value in series.get(pollutant, {}).items()
                   if start <= hour < anchor}
-        if len(values) < MIN_HOURS:
+        if len(values) < min_hours:
             continue
         if pollutant in LONG_WINDOW:
             concentration = float(np.mean(list(values.values())))
@@ -173,15 +250,18 @@ def aqi_for_window(series: dict[str, dict[datetime, float]], anchor: datetime) -
         if index is not None:
             concentrations[pollutant] = concentration
             subindices[pollutant] = index
-    if len(subindices) < MIN_POLLUTANTS or not ({"pm25", "pm10"} & subindices.keys()):
+    if len(subindices) < min_pollutants or not ({"pm25", "pm10"} & subindices.keys()):
         return None, concentrations
     return float(max(subindices.values())), concentrations
 
 
-def _features_at(series: dict[str, dict[datetime, float]], anchor: datetime) -> dict | None:
-    current, concentrations = aqi_for_window(series, anchor)
-    previous, previous_concentrations = aqi_for_window(series, anchor - timedelta(hours=24))
-    previous2, _ = aqi_for_window(series, anchor - timedelta(hours=48))
+def _features_at(series: dict[str, dict[datetime, float]], anchor: datetime, *,
+                 min_hours: int = MIN_HOURS,
+                 min_pollutants: int = MIN_POLLUTANTS) -> dict | None:
+    kw = {"min_hours": min_hours, "min_pollutants": min_pollutants}
+    current, concentrations = aqi_for_window(series, anchor, **kw)
+    previous, previous_concentrations = aqi_for_window(series, anchor - timedelta(hours=24), **kw)
+    previous2, _ = aqi_for_window(series, anchor - timedelta(hours=48), **kw)
     if current is None or previous is None or previous2 is None:
         return None
     hour = anchor.hour + anchor.minute / 60
@@ -461,6 +541,13 @@ def predict_station_forecast(station_id: int, *, issued_at: datetime | None = No
     anchor = _utc(issued_at or datetime.now(timezone.utc))
     anchor = anchor.replace(minute=0, second=0, microsecond=0)
     features = _features_at(series, anchor)
+    thin_input = False
+    min_pollutants = MIN_POLLUTANTS
+    if features is None and experimental:
+        features = _features_at(series, anchor, min_hours=THIN_MIN_HOURS,
+                                min_pollutants=THIN_MIN_POLLUTANTS)
+        thin_input = features is not None
+        min_pollutants = THIN_MIN_POLLUTANTS
     if features is None:
         return {"available": False, "reason": "Station history does not yet meet the 72-hour feature coverage requirement."}
     fresh_pollutants = []
@@ -490,7 +577,7 @@ def predict_station_forecast(station_id: int, *, issued_at: datetime | None = No
             if not fresh_window:
                 continue
         fresh_pollutants.append(pollutant)
-    if len(fresh_pollutants) < MIN_POLLUTANTS or not ({"pm25", "pm10"} & set(fresh_pollutants)):
+    if len(fresh_pollutants) < min_pollutants or not ({"pm25", "pm10"} & set(fresh_pollutants)):
         return {"available": False, "reason": "Fewer than three eligible pollutants, including PM2.5 or PM10, have fresh station measurements."}
     observed_hours = [
         hour for pollutant in fresh_pollutants
@@ -528,6 +615,7 @@ def predict_station_forecast(station_id: int, *, issued_at: datetime | None = No
         "predicted_aqi": round(max(0.0, min(500.0, prediction)), 1),
         "data_age_hours": round(age, 2),
         "experimental": bool(experimental),
+        "thin_input": bool(thin_input),
         "validation": (
             "Experimental: beats persistence and the 3-day mean on both holdouts, but by less than the 5% bar."
             if experimental else
