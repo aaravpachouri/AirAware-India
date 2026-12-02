@@ -1,0 +1,51 @@
+name: Modelled-input station model refresh
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 3 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: modelled-station-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install runtime dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+      - name: Fetch free Open-Meteo history and retrain (gated)
+        run: |
+          set -euo pipefail
+          python src/station_modelled.py --fetch | tee modelled-result.json
+      - name: Commit history, report and model
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/open_meteo_station_history.json.gz reports/station_modelled_validation.json
+          if [ -f models/airaware_station_modelled.json ]; then
+            git add models/airaware_station_modelled.json
+          else
+            git rm --cached -f models/airaware_station_modelled.json 2>/dev/null || true
+          fi
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git commit -m "Refresh modelled-input station model"
+          git push origin HEAD:main

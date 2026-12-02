@@ -1506,6 +1506,7 @@ def render_animated_hero(
     forecast_label = ("Tomorrow · ML validated" if forecast_method == "Validated station ML"
                       else "Tomorrow · experimental ML" if forecast_method == "Experimental station ML"
                       else "Tomorrow · experimental ML · thin input" if forecast_method == "Experimental station ML (thin input)"
+                      else "Tomorrow · experimental ML · modelled input" if forecast_method == "Experimental modelled-input ML"
                       else "Tomorrow · recent-trend reference" if forecast_method == "Trend reference"
                       else "Tomorrow · persistence baseline" if forecast_method == "Persistence baseline"
                       else "Tomorrow · snapshot reference" if forecast_method == "Snapshot reference"
@@ -3817,6 +3818,23 @@ if page == "Latest Air":
             )
         except Exception as error:
             station_forecast = {"available": False, "reason": str(error)[:180]}
+    # Stations without usable hourly sensor feeds: fall back to the free modelled-input
+    # experimental model (Open-Meteo CAMS inputs at the station location).
+    if not station_forecast.get("available"):
+        try:
+            import station_modelled as _station_modelled
+            _mlat, _mlon = safe_float(live.get("latitude")), safe_float(live.get("longitude"))
+            if _mlat is not None and _mlon is not None:
+                _aa_stamp("modelled")
+                _mhourly = _stored(
+                    "openmeteo", f"{round(_mlat, 3)},{round(_mlon, 3)}", 1800,
+                    lambda: _station_modelled.fetch_open_meteo(_mlat, _mlon),
+                )
+                _modelled = _station_modelled.predict_modelled_forecast(_mlat, _mlon, hourly=_mhourly)
+                if _modelled.get("available"):
+                    station_forecast = _modelled
+        except Exception as _mod_error:
+            station_forecast = dict(station_forecast, modelled_error=str(_mod_error)[:120])
     snapshot_age = safe_float(live.get("age_hours"))
     snapshot_fallback = (
         safe_float(snapshot_aqi)
@@ -3831,12 +3849,15 @@ if page == "Latest Air":
         float(station_forecast["predicted_aqi"])
         if station_forecast.get("available") else None
     )
-    forecast_method = (
-        (("Experimental station ML (thin input)" if station_forecast.get("thin_input")
-          else "Experimental station ML") if station_forecast.get("experimental")
-         else "Validated station ML") if station_forecast.get("available")
-        else "Awaiting station trend history"
-    )
+    if not station_forecast.get("available"):
+        forecast_method = "Awaiting station trend history"
+    elif station_forecast.get("modelled_input"):
+        forecast_method = "Experimental modelled-input ML"
+    elif station_forecast.get("experimental"):
+        forecast_method = ("Experimental station ML (thin input)" if station_forecast.get("thin_input")
+                           else "Experimental station ML")
+    else:
+        forecast_method = "Validated station ML"
     movement_result = {"available": False, "reason": "Two comparable 24-hour AQI windows are needed."}
     try:
         _aa_stamp("movement")
@@ -3931,7 +3952,19 @@ if page == "Latest Air":
                 + ". Required: at least 3 eligible pollutants including PM2.5 or PM10."
             )
 
-    if station_forecast.get("available") and station_forecast.get("thin_input"):
+    if station_forecast.get("available") and station_forecast.get("modelled_input"):
+        st.warning(
+            "This station has no usable hourly sensor feed, so tomorrow's value is an experimental ML "
+            "estimate built from free modelled air-quality data (Open-Meteo / CAMS) at the station's "
+            "location, calibrated against sensor AQI from other stations. It beat the baselines on later dates "
+            "and on unseen stations, but on only about nine test days, and in a leave-one-region-out test it "
+            "won in some regions and not others. Treat it as a rough research estimate, not a validated "
+            "or official CPCB forecast."
+        )
+        st.caption(
+            f"Modelled-input AQI now: {station_forecast.get('current_aqi')} (model grid, not this station's sensor)"
+        )
+    elif station_forecast.get("available") and station_forecast.get("thin_input"):
         st.warning(
             "Tomorrow's value is an experimental station ML estimate from THIN input: this station "
 "has fewer hourly readings or pollutants than the normal rule (at least 8 hours in the "
