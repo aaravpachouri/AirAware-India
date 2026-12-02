@@ -1468,6 +1468,7 @@ def render_animated_hero(
         delta_text = "Waiting for 48h data"
     forecast_method = str(forecast_method or "Unavailable")
     forecast_label = ("Tomorrow · ML validated" if forecast_method == "Validated station ML"
+                      else "Tomorrow · experimental ML" if forecast_method == "Experimental station ML"
                       else "Tomorrow · recent-trend reference" if forecast_method == "Trend reference"
                       else "Tomorrow · persistence baseline" if forecast_method == "Persistence baseline"
                       else "Tomorrow · snapshot reference" if forecast_method == "Snapshot reference"
@@ -3783,7 +3784,8 @@ if page == "Latest Air":
         if station_forecast.get("available") else None
     )
     forecast_method = (
-        "Validated station ML" if station_forecast.get("available")
+        ("Experimental station ML" if station_forecast.get("experimental")
+         else "Validated station ML") if station_forecast.get("available")
         else "Awaiting station trend history"
     )
     movement_result = {"available": False, "reason": "Two comparable 24-hour AQI windows are needed."}
@@ -3875,7 +3877,14 @@ if page == "Latest Air":
                 + ". Required: at least 3 eligible pollutants including PM2.5 or PM10."
             )
 
-    if station_forecast.get("available"):
+    if station_forecast.get("available") and station_forecast.get("experimental"):
+        st.warning(
+            "Tomorrow's value is an experimental station ML estimate. It beat the best baseline "
+            "(persistence or the 3-day mean) on both held-out tests, but by only about 2-3%, "
+            "below this project's 5% validation bar, on roughly nine test days. "
+            "Treat it as a small-edge research estimate, not a validated or official CPCB forecast."
+        )
+    elif station_forecast.get("available"):
         st.success(
             "Tomorrow's station-level model forecast passed chronological and held-out-station baseline tests. "
             "OpenAQ-derived research estimate; not an official CPCB forecast."

@@ -529,3 +529,11 @@ Released under the [MIT License](LICENSE). The historical dataset and OpenAQ dat
 ---
 
 **Built by Aarav Pachouri**
+
+## Experimental station forecast (small edge)
+
+`src/station_experimental.py` trains a shrunk delta model (HistGradientBoosting, 50% shrink toward persistence)
+on the OpenAQ station history. Latest result (`reports/station_experimental_validation.json`): +2.8% over the best
+baseline on the chronological holdout and +2.2% on unseen stations, about nine test days. That is below the project's
+5% validation bar, so the Latest Air page labels it "experimental" and the strict report
+(`reports/station_model_validation.json`) stays closed. It is not an official CPCB forecast.
