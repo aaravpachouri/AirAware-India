@@ -3894,11 +3894,6 @@ if page == "Latest Air":
 
 
     _sid_key = int(selected_location["id"])
-    st.caption(
-        "Station data fetch times (last live fetch; results are cached): "
-        f"snapshot {_FETCH_SECONDS.get(('air', _sid_key), 'n/a')} s, "
-        f"hourly {_FETCH_SECONDS.get(('hourly', _sid_key), 'n/a')} s."
-    )
 
     _aa_stamp("hero")
     render_animated_hero(
@@ -5209,14 +5204,3 @@ st.caption(
     "AirAware India • ML + Environmental Data Research Prototype"
 
 )
-
-
-if page == "Latest Air" and _AA_STAMPS:
-    _aa_prev = _AA_T0
-    _aa_parts = []
-    for _aa_name, _aa_t_ in _AA_STAMPS:
-        _aa_parts.append(f"{_aa_name} +{_aa_t_ - _aa_prev:.1f}s")
-        _aa_prev = _aa_t_
-    _aa_parts.append(f"history_index_builds {getattr(__import__('sys'), '_airaware_history_index', {}).get('builds', 0)}")
-    _aa_parts.append(f"rest_of_page +{_aa_time.perf_counter() - _aa_prev:.1f}s")
-    st.caption("Server render stages (this run): " + ", ".join(_aa_parts))
