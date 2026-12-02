@@ -3472,9 +3472,9 @@ page = st.sidebar.radio(
 
     [
 
-        "Next-Day Forecast",
-
         "Latest Air",
+
+        "Next-Day Forecast",
 
         "Historical Research",
 

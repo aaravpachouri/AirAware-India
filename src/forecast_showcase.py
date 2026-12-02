@@ -75,24 +75,85 @@ def headline_stats(report: dict) -> dict:
 
 CSS = """
 <style>
-.fc-hero {padding: 26px 28px; border-radius: 22px; border: 1px solid rgba(85,226,176,.25);
-  background: radial-gradient(1200px 300px at 0% 0%, rgba(85,226,176,.12), transparent 60%), rgba(13,20,29,.92);}
-.fc-kicker {font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: #55e2b0; font-weight: 600;}
-.fc-big {font-size: 3.1rem; font-weight: 700; line-height: 1.05; color: #f4f7fb; margin: 6px 0 4px;}
-.fc-sub {color: #9daab8; font-size: 1.0rem; max-width: 62rem;}
-.fc-grid {display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-top: 18px;}
-.fc-tile {padding: 16px 18px; border-radius: 16px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07);}
-.fc-tile b {display:block; font-size: 1.55rem; color:#f4f7fb;}
-.fc-tile span {color:#8795a6; font-size:.86rem;}
-.fc-trust {display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin: 18px 0 8px;}
-.fc-card {padding: 16px 18px; border-radius: 16px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.026); color:#c3ccd7; font-size:.92rem;}
-.fc-card h4 {margin: 0 0 6px; font-size: 1rem; color:#f4f7fb;}
-.fc-yes {border-color: rgba(85,226,176,.35);} .fc-no {border-color: rgba(255,170,90,.35);} .fc-off {border-color: rgba(120,140,165,.35);}
-.fc-pill {display:inline-block; padding: 3px 10px; border-radius: 999px; font-size:.78rem; font-weight:600; margin-right:6px;}
-.fc-pill-g {background: rgba(85,226,176,.14); color:#55e2b0;} .fc-pill-o {background: rgba(255,170,90,.14); color:#ffaa5a;} .fc-pill-s {background: rgba(120,140,165,.18); color:#9daab8;}
-@media (max-width: 800px) {.fc-grid, .fc-trust {grid-template-columns: 1fr;} .fc-big {font-size: 2.3rem;}}
+.fc-hero {position: relative; overflow: hidden; padding: 34px 36px 30px; border-radius: 28px;
+  border: 1px solid rgba(85,226,176,.30);
+  background: radial-gradient(900px 340px at 0% 0%, rgba(85,226,176,.20), transparent 62%),
+              radial-gradient(700px 320px at 100% 100%, rgba(96,165,250,.16), transparent 60%),
+              linear-gradient(160deg, rgba(14,24,34,.96), rgba(9,14,22,.96));
+  box-shadow: 0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);}
+.fc-kicker {display:inline-block; padding: 5px 14px; border-radius: 999px; font-size: .72rem; letter-spacing: .16em;
+  text-transform: uppercase; color: #55e2b0; font-weight: 700; background: rgba(85,226,176,.10); border: 1px solid rgba(85,226,176,.28);}
+.fc-big {font-size: 3.4rem; font-weight: 800; line-height: 1.04; letter-spacing: -.02em; margin: 16px 0 10px;
+  background: linear-gradient(95deg, #ffffff 10%, #9ff3d6 55%, #8cc4ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent;}
+.fc-sub {color: #a9b6c5; font-size: 1.04rem; line-height: 1.6; max-width: 58rem;}
+.fc-grid {display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin-top: 24px;}
+.fc-tile {padding: 18px 20px; border-radius: 18px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09);
+  backdrop-filter: blur(6px); transition: transform .2s ease, border-color .2s ease;}
+.fc-tile:hover {transform: translateY(-3px); border-color: rgba(85,226,176,.45);}
+.fc-tile b {display:block; font-size: 1.8rem; font-weight: 750; color:#f4f7fb; letter-spacing: -.01em;}
+.fc-tile span {color:#8e9db0; font-size:.86rem;}
+.fc-trust {display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin: 20px 0 10px;}
+.fc-card {padding: 18px 20px; border-radius: 18px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03);
+  color:#bcc7d4; font-size:.92rem; line-height: 1.55; transition: transform .2s ease;}
+.fc-card:hover {transform: translateY(-3px);}
+.fc-card h4 {margin: 10px 0 6px; font-size: 1.04rem; color:#f4f7fb;}
+.fc-yes {border-color: rgba(85,226,176,.38); background: linear-gradient(180deg, rgba(85,226,176,.07), rgba(255,255,255,.02));}
+.fc-no {border-color: rgba(255,170,90,.38); background: linear-gradient(180deg, rgba(255,170,90,.07), rgba(255,255,255,.02));}
+.fc-off {border-color: rgba(120,140,165,.35);}
+.fc-pill {display:inline-block; padding: 3px 11px; border-radius: 999px; font-size:.74rem; font-weight:700; letter-spacing:.04em;}
+.fc-pill-g {background: rgba(85,226,176,.16); color:#55e2b0;} .fc-pill-o {background: rgba(255,170,90,.16); color:#ffaa5a;} .fc-pill-s {background: rgba(120,140,165,.20); color:#a9b6c5;}
+.fc-h {font-size: 1.45rem; font-weight: 750; color:#f4f7fb; margin: 34px 0 4px; letter-spacing:-.01em;}
+.fc-hsub {color:#8e9db0; font-size:.92rem; margin-bottom: 14px;}
+.fc-res {display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin: 14px 0;}
+.fc-r {padding: 18px 18px 16px; border-radius: 18px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.08); border-top: 3px solid var(--c);}
+.fc-r small {display:block; color:#8e9db0; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase;}
+.fc-r b {display:block; font-size: 2.4rem; font-weight: 800; color:#f4f7fb; line-height:1.15; margin: 4px 0;}
+.fc-r em {font-style: normal; font-size:.84rem; font-weight:650; color: var(--c);}
+.fc-r-star {background: linear-gradient(180deg, rgba(85,226,176,.12), rgba(255,255,255,.03)); box-shadow: 0 0 0 1px rgba(85,226,176,.35), 0 12px 30px rgba(85,226,176,.10);}
+.fc-verdict {padding: 14px 18px; border-radius: 14px; font-size:.95rem; color:#d6dee8; border: 1px solid rgba(96,165,250,.30); background: rgba(96,165,250,.08);}
+.fc-chartwrap {padding: 18px 14px 6px; border-radius: 20px; border: 1px solid rgba(255,255,255,.08); background: rgba(10,16,24,.7); margin: 10px 0;}
+@media (max-width: 800px) {.fc-grid, .fc-trust, .fc-res {grid-template-columns: 1fr;} .fc-big {font-size: 2.3rem;} .fc-hero {padding: 24px 20px;}}
 </style>
 """
+
+
+AQI_COLORS = {"Good": "#55e2b0", "Satisfactory": "#a3e635", "Moderate": "#facc15",
+              "Poor": "#fb923c", "Very Poor": "#f87171", "Severe": "#c084fc"}
+
+
+def result_html(ex: dict) -> str:
+    def tile(label, value, note, cat, star=False):
+        color = AQI_COLORS.get(cat, "#9daab8")
+        cls = "fc-r fc-r-star" if star else "fc-r"
+        return (f'<div class="{cls}" style="--c:{color}"><small>{escape(label)}</small>'
+                f'<b>{value:.0f}</b><em>{escape(note)}</em></div>')
+    return ('<div class="fc-res">'
+            + tile("AQI on that day", ex["today"], aqi_category(ex["today"]), aqi_category(ex["today"]))
+            + tile("AirAware forecast", ex["forecast"], aqi_category(ex["forecast"]), aqi_category(ex["forecast"]), star=True)
+            + tile("What actually happened", ex["actual"], aqi_category(ex["actual"]), aqi_category(ex["actual"]))
+            + tile('"Tomorrow = today" guess', ex["today"], f"off by {ex['baseline_error']:.0f}", "")
+            + '</div>')
+
+
+def forecast_chart(city_rows: pd.DataFrame):
+    import altair as alt
+
+    df = city_rows.tail(120)[["Date", "Actual_next_day", "Predicted_next_day", "AQI_today"]].rename(columns={
+        "Actual_next_day": "Actual next day", "Predicted_next_day": "AirAware forecast",
+        "AQI_today": "Today's AQI (baseline)"})
+    long = df.melt("Date", var_name="Series", value_name="AQI")
+    order = ["Actual next day", "AirAware forecast", "Today's AQI (baseline)"]
+    scale = alt.Scale(domain=order, range=["#f4f7fb", "#55e2b0", "#fb923c"])
+    base = alt.Chart(long).encode(
+        x=alt.X("Date:T", title=None, axis=alt.Axis(labelColor="#8e9db0", grid=False, domain=False, tickColor="#2a3441")),
+        y=alt.Y("AQI:Q", title="AQI", axis=alt.Axis(labelColor="#8e9db0", titleColor="#8e9db0", gridColor="#1d2733", domain=False)),
+        color=alt.Color("Series:N", scale=scale, legend=alt.Legend(orient="top", title=None, labelColor="#c3ccd7", symbolType="stroke")),
+        strokeDash=alt.StrokeDash("Series:N", scale=alt.Scale(domain=order, range=[[1, 0], [1, 0], [4, 4]]), legend=None),
+        strokeWidth=alt.StrokeWidth("Series:N", scale=alt.Scale(domain=order, range=[1.8, 3.2, 1.6]), legend=None),
+        opacity=alt.Opacity("Series:N", scale=alt.Scale(domain=order, range=[0.75, 1, 0.8]), legend=None),
+    )
+    return (base.mark_line(interpolate="monotone").properties(height=320, background="transparent")
+            .configure_view(strokeWidth=0))
 
 
 def hero_html(report: dict) -> str:
@@ -139,8 +200,8 @@ def render() -> None:
     st.markdown(hero_html(report), unsafe_allow_html=True)
     st.markdown(trust_html(report), unsafe_allow_html=True)
 
-    st.markdown("### Try it on a held-out day")
-    st.caption("Only dates the model never trained on are listed, so every forecast below is a real out-of-sample test.")
+    st.markdown('<div class="fc-h">Try it on a held-out day</div><div class="fc-hsub">Only dates the model never '
+                'trained on are listed, so every forecast below is a real out-of-sample test.</div>', unsafe_allow_html=True)
     cities = sorted(predictions["City"].unique())
     default_city = cities.index("Delhi") if "Delhi" in cities else 0
     c1, c2 = st.columns(2)
@@ -151,23 +212,16 @@ def render() -> None:
     with c2:
         date = st.selectbox("Forecast issued on", dates, index=len(dates) // 2, key=f"fc_date_{city}")
     ex = pick_example(predictions, city, date)
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("AQI on that day", f"{ex['today']:.0f}", aqi_category(ex["today"]), delta_color="off")
-    m2.metric("AirAware forecast", f"{ex['forecast']:.0f}", aqi_category(ex["forecast"]), delta_color="off")
-    m3.metric("What actually happened", f"{ex['actual']:.0f}", aqi_category(ex["actual"]), delta_color="off")
-    m4.metric('"Tomorrow = today" guess',
-              f"{ex['today']:.0f}", f"off by {ex['baseline_error']:.0f}", delta_color="off")
+    st.markdown(result_html(ex), unsafe_allow_html=True)
     verdict = {"model": "The forecast was closer than repeating today's AQI.",
                "baseline": "Repeating today's AQI was closer on this day. The model wins on average, not every day.",
                "tie": "Both were equally close."}[ex["closer"]]
-    st.info(f"Forecast missed by **{ex['model_error']:.0f}** AQI points; the baseline missed by "
-            f"**{ex['baseline_error']:.0f}**. {verdict}")
+    st.markdown(f'<div class="fc-verdict">Forecast missed by <b>{ex["model_error"]:.0f}</b> AQI points; the baseline missed by '
+                f'<b>{ex["baseline_error"]:.0f}</b>. {escape(verdict)}</div>', unsafe_allow_html=True)
 
-    st.markdown(f"### {city}: forecast vs reality over the held-out period")
-    chart = city_rows.set_index("Date")[["Actual_next_day", "Predicted_next_day", "AQI_today"]].rename(columns={
-        "Actual_next_day": "Actual next day", "Predicted_next_day": "AirAware forecast",
-        "AQI_today": "Today's AQI (baseline)"})
-    st.line_chart(chart.tail(120), height=320)
+    st.markdown(f'<div class="fc-h">{escape(city)}: forecast vs reality</div><div class="fc-hsub">Last 120 held-out days.</div>',
+                unsafe_allow_html=True)
+    st.altair_chart(forecast_chart(city_rows), use_container_width=True)
     cs = city_summary(report, city)
     gain = cs["improvement_pct"]
     if gain is not None and gain > 0:
