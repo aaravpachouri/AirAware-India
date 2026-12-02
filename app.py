@@ -58,6 +58,14 @@ from plain_summary import explain_error, summarize_air
 import station_forecast as _station_forecast
 
 predict_station_forecast = _station_forecast.predict_station_forecast
+
+# Parse the nationwide station history once, in the background, so the first
+# station request does not pay for it (later requests reuse the in-process index).
+_warm = getattr(_station_forecast, "warm_history_cache", None)
+if _warm is not None and not getattr(_station_forecast, "_warm_started", False):
+    import threading as _threading
+    _station_forecast._warm_started = True
+    _threading.Thread(target=_warm, daemon=True).start()
 calculate_station_aqi_movement = getattr(
     _station_forecast, "calculate_station_aqi_movement", None
 )
@@ -1469,6 +1477,7 @@ def render_animated_hero(
     forecast_method = str(forecast_method or "Unavailable")
     forecast_label = ("Tomorrow · ML validated" if forecast_method == "Validated station ML"
                       else "Tomorrow · experimental ML" if forecast_method == "Experimental station ML"
+                      else "Tomorrow · experimental ML · thin input" if forecast_method == "Experimental station ML (thin input)"
                       else "Tomorrow · recent-trend reference" if forecast_method == "Trend reference"
                       else "Tomorrow · persistence baseline" if forecast_method == "Persistence baseline"
                       else "Tomorrow · snapshot reference" if forecast_method == "Snapshot reference"
@@ -3724,6 +3733,7 @@ if page == "Latest Air":
     snapshot_subindices = live.get("subindices", {}) or {}
 
     hourly_aqi = None
+    hourly_result = None
     hourly_subindices = {}
     hourly_coverage = None
     hourly_error = None
@@ -3758,7 +3768,9 @@ if page == "Latest Air":
     # The legacy city-day model is never used for station forecasts. The new
     # model is eligible only after independent time and station holdouts pass.
     station_forecast = {"available": False, "reason": "A validated station-level model is not published yet."}
-    if hourly_aqi is not None:
+    # Attempt the station model even when the strict 24-hour coverage rule fails;
+    # the experimental model has a labelled thin-input mode for those stations.
+    if True:
         try:
             station_forecast = predict_station_forecast(
                 int(selected_location["id"]),
@@ -3784,7 +3796,8 @@ if page == "Latest Air":
         if station_forecast.get("available") else None
     )
     forecast_method = (
-        ("Experimental station ML" if station_forecast.get("experimental")
+        (("Experimental station ML (thin input)" if station_forecast.get("thin_input")
+          else "Experimental station ML") if station_forecast.get("experimental")
          else "Validated station ML") if station_forecast.get("available")
         else "Awaiting station trend history"
     )
@@ -3877,7 +3890,20 @@ if page == "Latest Air":
                 + ". Required: at least 3 eligible pollutants including PM2.5 or PM10."
             )
 
-    if station_forecast.get("available") and station_forecast.get("experimental"):
+    if station_forecast.get("available") and station_forecast.get("thin_input"):
+        st.warning(
+            "Tomorrow's value is an experimental station ML estimate from THIN input: this station "
+            "has fewer hourly readings or pollutants than the normal rule (at least 8 hours in the "
+            "last 24 for 2+ pollutants including PM2.5 or PM10, instead of 16 hours for 3+). "
+            "On held-out tests with this thinner input the model was only about 2% better than "
+            "persistence on later dates and no better than the best baseline on unseen stations, "
+            "so treat it as a rough research estimate, not a validated or official CPCB forecast."
+        )
+        st.caption(
+            f"ML input-window AQI (thin): {station_forecast.get('current_aqi')} · "
+            f"Station data age: {station_forecast.get('data_age_hours')} hours"
+        )
+    elif station_forecast.get("available") and station_forecast.get("experimental"):
         st.warning(
             "Tomorrow's value is an experimental station ML estimate. It beat the best baseline "
             "(persistence or the 3-day mean) on both held-out tests, but by only about 2-3%, "
