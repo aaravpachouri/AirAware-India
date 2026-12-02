@@ -4573,7 +4573,9 @@ elif page == "Historical Research":
 
     st.markdown(
 
-        '<div class="aa-note">Historical research mode · 2015–2020 dataset</div>',
+        '<div class="aa-note">Historical research mode · 2015–2020 dataset. '
+        'Dates up to 2019-05-24 were used to train the model, so forecast errors on those dates are optimistic. '
+        'For the honest out-of-sample test, see Next-Day Forecast.</div>',
 
         unsafe_allow_html=True,
 
