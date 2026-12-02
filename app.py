@@ -66,6 +66,9 @@ if _warm is not None and not getattr(_station_forecast, "_warm_started", False):
     import threading as _threading
     _station_forecast._warm_started = True
     _threading.Thread(target=_warm, daemon=True).start()
+
+import time as _time
+from openaq_store import stored as _stored, FETCH_SECONDS as _FETCH_SECONDS, start_prefetch_once as _start_prefetch_once
 calculate_station_aqi_movement = getattr(
     _station_forecast, "calculate_station_aqi_movement", None
 )
@@ -1198,17 +1201,40 @@ def load_live_model():
 
 def load_locations():
 
-    return get_available_locations()
+    return _stored("locs", "all", 600, get_available_locations)
+
+
+def _prefetch_popular_stations(count=6, refresh_seconds=1800):
+    """Keep the first stations in the selector warm so their views skip OpenAQ waits."""
+    from hourly_compat import fetch_hourly_station_data
+    while True:
+        try:
+            locations = _stored("locs", "all", 600, get_available_locations)[:count]
+            for loc in locations:
+                sid = int(loc["id"])
+                try:
+                    _stored("air", sid, 900, lambda: get_live_air_quality(sid, loc))
+                    _stored("hourly", sid, 3600, lambda: fetch_hourly_station_data(
+                        get_cpcb_averaged_air_quality, sid, history_days=30))
+                except Exception:
+                    continue
+        except Exception:
+            pass
+        _time.sleep(refresh_seconds)
+
+
+_start_prefetch_once(_prefetch_popular_stations)
 
 
 
 
 
-@st.cache_data(ttl=300)
+@st.cache_data(ttl=900)
 
 def load_location_air(location_id, location_data):
 
-    data = get_live_air_quality(location_id, location_data)
+    data = _stored("air", int(location_id), 900,
+                   lambda: get_live_air_quality(location_id, location_data))
 
     aqi_result = estimate_cpcb_style_aqi(data["pollutants"])
 
@@ -1248,7 +1274,7 @@ def load_location_air(location_id, location_data):
 
 
 
-@st.cache_data(ttl=1800)
+@st.cache_data(ttl=3600)
 
 def load_hourly_aqi(location_id):
 
@@ -1260,11 +1286,11 @@ def load_hourly_aqi(location_id):
     # Streamlit workers may temporarily have an older live_air.py without the
     # history_days keyword; retry that older signature for the rolling 24-hour
     # AQI rather than failing the entire live-monitoring panel.
-    coverage = fetch_hourly_station_data(
+    coverage = _stored("hourly", int(location_id), 3600, lambda: fetch_hourly_station_data(
         get_cpcb_averaged_air_quality,
         location_id,
         history_days=30,
-    )
+    ))
 
     estimate = estimate_cpcb_style_aqi(coverage.get("averages", {}))
 
@@ -3854,6 +3880,13 @@ if page == "Latest Air":
     )
 
 
+
+    _sid_key = int(selected_location["id"])
+    st.caption(
+        "Station data fetch times (last live fetch; results are cached): "
+        f"snapshot {_FETCH_SECONDS.get(('air', _sid_key), 'n/a')} s, "
+        f"hourly {_FETCH_SECONDS.get(('hourly', _sid_key), 'n/a')} s."
+    )
 
     render_animated_hero(
 
