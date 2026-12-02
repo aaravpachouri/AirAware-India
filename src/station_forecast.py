@@ -10,6 +10,7 @@ import gzip
 import json
 import math
 import os
+import sys
 import threading
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
@@ -70,8 +71,11 @@ def _utc(value: Any) -> datetime:
     return stamp.astimezone(timezone.utc)
 
 
-_HISTORY_INDEX: dict = {}
-_HISTORY_LOCK = threading.Lock()
+# Kept on the interpreter (sys), not in this module's globals: Streamlit can
+# re-import app-local modules between reruns, which would silently throw away a
+# module-level cache and re-parse the national history on every call (~18 s each).
+_HISTORY_INDEX: dict = sys.__dict__.setdefault("_airaware_history_index", {})
+_HISTORY_LOCK = sys.__dict__.setdefault("_airaware_history_lock", threading.Lock())
 
 
 def _history_index(path: Path):
@@ -114,6 +118,7 @@ def _history_index(path: Path):
         order = np.argsort(arrays["s"], kind="stable")
         arrays = {k: v[order] for k, v in arrays.items()}
         _HISTORY_INDEX["index"] = (key, arrays)
+        _HISTORY_INDEX["builds"] = _HISTORY_INDEX.get("builds", 0) + 1
         return arrays
 
 

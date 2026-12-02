@@ -5217,5 +5217,6 @@ if page == "Latest Air" and _AA_STAMPS:
     for _aa_name, _aa_t_ in _AA_STAMPS:
         _aa_parts.append(f"{_aa_name} +{_aa_t_ - _aa_prev:.1f}s")
         _aa_prev = _aa_t_
+    _aa_parts.append(f"history_index_builds {getattr(__import__('sys'), '_airaware_history_index', {}).get('builds', 0)}")
     _aa_parts.append(f"rest_of_page +{_aa_time.perf_counter() - _aa_prev:.1f}s")
     st.caption("Server render stages (this run): " + ", ".join(_aa_parts))
