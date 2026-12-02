@@ -181,15 +181,16 @@ def trust_html(report: dict) -> str:
 </div>"""
 
 
-def render() -> None:
+def render(show_title: bool = True) -> None:
     import streamlit as st
 
     report = load_report()
     predictions = load_predictions()
     st.markdown(CSS, unsafe_allow_html=True)
-    st.markdown('<div class="aa-section-title"><h2>Next-Day Forecast</h2></div>', unsafe_allow_html=True)
-    st.markdown('<div class="aa-section-subtitle">Tomorrow&rsquo;s AQI for 26 Indian cities, '
-                'with the evidence next to it.</div>', unsafe_allow_html=True)
+    if show_title:
+        st.markdown('<div class="aa-section-title"><h2>Next-Day Forecast</h2></div>', unsafe_allow_html=True)
+    st.markdown('<div class="aa-section-subtitle">Historical test of the city model: tomorrow&rsquo;s AQI for 26 Indian cities, '
+                'scored on dates it never trained on. This is evidence about the model, not a live forecast.</div>', unsafe_allow_html=True)
     st.markdown(hero_html(report), unsafe_allow_html=True)
     st.markdown(trust_html(report), unsafe_allow_html=True)
 
