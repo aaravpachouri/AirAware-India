@@ -238,8 +238,10 @@ def update_open_meteo_history(path: Path = OM_HISTORY_PATH, history_path: Path =
             row[k] = arr
         stations[key] = row
     store = {"time": times, "stations": stations}
-    with gzip.open(path, "wt", encoding="utf-8") as handle:
+    tmp = Path(str(path) + ".tmp")
+    with gzip.open(tmp, "wt", encoding="utf-8") as handle:
         json.dump(store, handle, separators=(",", ":"))
+    tmp.replace(path)  # atomic: an interrupted run never leaves a truncated history
     return {"updated": len(new), "hours": len(times), "end": times[-1]}
 
 
