@@ -3900,6 +3900,8 @@ if page == "Latest Air":
             f"Tomorrow shows a persistence baseline ({round(float(hourly_aqi))}), not a validated ML prediction. "
             "The station's recent hourly history is insufficient to estimate a trend."
         )
+        if station_forecast.get("reason"):
+            st.caption("Station ML forecast status: " + str(station_forecast.get("reason")))
     elif snapshot_fallback is not None:
         st.info(
             f"Tomorrow shows a fresh snapshot reference ({round(snapshot_fallback)}), not a forecast. "
