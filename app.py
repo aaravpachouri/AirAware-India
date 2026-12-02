@@ -3472,6 +3472,8 @@ page = st.sidebar.radio(
 
     [
 
+        "Next-Day Forecast",
+
         "Latest Air",
 
         "Historical Research",
@@ -4516,6 +4518,14 @@ Current monitoring data may also be delayed.
 # HISTORICAL RESEARCH
 
 # ==========================================================
+
+
+
+elif page == "Next-Day Forecast":
+
+    import forecast_showcase
+
+    forecast_showcase.render()
 
 
 

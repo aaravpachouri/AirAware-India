@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "model": "airaware_random_forest_v3.joblib",
+  "test_start": "2019-05-26",
+  "test_end": "2020-06-30",
+  "last_training_feature_date": "2019-05-24",
+  "train_rows": 14232,
+  "test_rows": 8220,
+  "cities": 26,
+  "model_mae": 16.41,
+  "persistence_mae": 18.81,
+  "improvement_pct": 12.8,
+  "r2": 0.89,
+  "cities_beating_persistence": 18,
+  "per_city": [
+    {
+      "city": "Ahmedabad",
+      "rows": 198,
+      "model_mae": 53.24,
+      "persistence_mae": 36.94,
+      "improvement_pct": -44.1
+    },
+    {
+      "city": "Aizawl",
+      "rows": 105,
+      "model_mae": 11.54,
+      "persistence_mae": 5.31,
+      "improvement_pct": -117.1
+    },
+    {
+      "city": "Amaravati",
+      "rows": 338,
+      "model_mae": 13.89,
+      "persistence_mae": 13.2,
+      "improvement_pct": -5.3
+    },
+    {
+      "city": "Amritsar",
+      "rows": 380,
+      "model_mae": 19.49,
+      "persistence_mae": 25.31,
+      "improvement_pct": 23.0
+    },
+    {
+      "city": "Bengaluru",
+      "rows": 402,
+      "model_mae": 7.72,
+      "persistence_mae": 8.0,
+      "improvement_pct": 3.6
+    },
+    {
+      "city": "Bhopal",
+      "rows": 272,
+      "model_mae": 16.72,
+      "persistence_mae": 22.15,
+      "improvement_pct": 24.5
+    },
+    {
+      "city": "Brajrajnagar",
+      "rows": 248,
+      "model_mae": 15.54,
+      "persistence_mae": 19.93,
+      "improvement_pct": 22.0
+    },
+    {
+      "city": "Chandigarh",
+      "rows": 285,
+      "model_mae": 14.22,
+      "persistence_mae": 19.7,
+      "improvement_pct": 27.8
+    },
+    {
+      "city": "Chennai",
+      "rows": 402,
+      "model_mae": 14.7,
+      "persistence_mae": 16.22,
+      "improvement_pct": 9.3
+    },
+    {
+      "city": "Coimbatore",
+      "rows": 286,
+      "model_mae": 8.79,
+      "persistence_mae": 6.74,
+      "improvement_pct": -30.5
+    },
+    {
+      "city": "Delhi",
+      "rows": 385,
+      "model_mae": 22.47,
+      "persistence_mae": 28.82,
+      "improvement_pct": 22.0
+    },
+    {
+      "city": "Ernakulam",
+      "rows": 140,
+      "model_mae": 10.5,
+      "persistence_mae": 6.91,
+      "improvement_pct": -52.0
+    },
+    {
+      "city": "Gurugram",
+      "rows": 388,
+      "model_mae": 23.33,
+      "persistence_mae": 28.56,
+      "improvement_pct": 18.3
+    },
+    {
+      "city": "Guwahati",
+      "rows": 386,
+      "model_mae": 23.31,
+      "persistence_mae": 31.43,
+      "improvement_pct": 25.8
+    },
+    {
+      "city": "Hyderabad",
+      "rows": 402,
+      "model_mae": 8.64,
+      "persistence_mae": 9.85,
+      "improvement_pct": 12.2
+    },
+    {
+      "city": "Jaipur",
+      "rows": 402,
+      "model_mae": 13.24,
+      "persistence_mae": 15.24,
+      "improvement_pct": 13.1
+    },
+    {
+      "city": "Jorapokhar",
+      "rows": 298,
+      "model_mae": 18.94,
+      "persistence_mae": 24.41,
+      "improvement_pct": 22.4
+    },
+    {
+      "city": "Kochi",
+      "rows": 149,
+      "model_mae": 14.7,
+      "persistence_mae": 11.09,
+      "improvement_pct": -32.6
+    },
+    {
+      "city": "Kolkata",
+      "rows": 402,
+      "model_mae": 16.38,
+      "persistence_mae": 19.72,
+      "improvement_pct": 16.9
+    },
+    {
+      "city": "Lucknow",
+      "rows": 402,
+      "model_mae": 21.28,
+      "persistence_mae": 28.13,
+      "improvement_pct": 24.3
+    },
+    {
+      "city": "Mumbai",
+      "rows": 402,
+      "model_mae": 9.88,
+      "persistence_mae": 12.73,
+      "improvement_pct": 22.4
+    },
+    {
+      "city": "Patna",
+      "rows": 384,
+      "model_mae": 20.76,
+      "persistence_mae": 23.65,
+      "improvement_pct": 12.2
+    },
+    {
+      "city": "Shillong",
+      "rows": 184,
+      "model_mae": 10.96,
+      "persistence_mae": 10.17,
+      "improvement_pct": -7.7
+    },
+    {
+      "city": "Talcher",
+      "rows": 273,
+      "model_mae": 16.29,
+      "persistence_mae": 18.65,
+      "improvement_pct": 12.7
+    },
+    {
+      "city": "Thiruvananthapuram",
+      "rows": 377,
+      "model_mae": 9.12,
+      "persistence_mae": 8.72,
+      "improvement_pct": -4.6
+    },
+    {
+      "city": "Visakhapatnam",
+      "rows": 330,
+      "model_mae": 16.06,
+      "persistence_mae": 19.65,
+      "improvement_pct": 18.3
+    }
+  ]
+}
