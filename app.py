@@ -3763,7 +3763,7 @@ if page == "Latest Air":
             station_forecast = predict_station_forecast(
                 int(selected_location["id"]),
                 additional_observations=(
-                    hourly_result.get("hourly_observations", [])
+                    (hourly_result.get("coverage") or {}).get("hourly_observations", [])
                     if hourly_result else []
                 ),
             )
@@ -3793,7 +3793,7 @@ if page == "Latest Air":
         movement_result = calculate_station_aqi_movement(
             int(selected_location["id"]),
             additional_observations=(
-                hourly_result.get("hourly_observations", []) if hourly_result else []
+                (hourly_result.get("coverage") or {}).get("hourly_observations", []) if hourly_result else []
             ),
         )
     except Exception as movement_error:
@@ -3806,7 +3806,7 @@ if page == "Latest Air":
         monthly_outlook = predict_remaining_month(
             int(selected_location["id"]),
             additional_observations=(
-                hourly_result.get("hourly_observations", [])
+                (hourly_result.get("coverage") or {}).get("hourly_observations", [])
                 if hourly_result else []
             ),
             current_snapshot_aqi=snapshot_aqi,
