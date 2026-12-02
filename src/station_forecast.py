@@ -414,7 +414,7 @@ def predict_station_forecast(station_id: int, *, issued_at: datetime | None = No
     report_path = Path(report_path)
     model_path = Path(model_path)
     experimental = False
-    exp_model_path = model_path.parent / "airaware_station_experimental.joblib"
+    exp_model_path = model_path.parent / "airaware_station_experimental.json"
     exp_report_path = report_path.parent / "station_experimental_validation.json"
     validated = False
     if report_path.exists() and model_path.exists():
@@ -504,8 +504,8 @@ def predict_station_forecast(station_id: int, *, issued_at: datetime | None = No
         return {"available": False, "reason": "Station history is stale for a live forecast.", "data_age_hours": round(age, 2)}
     try:
         if experimental:
-            from station_experimental import EXP_FEATURES, predict_experimental
-            artifact = joblib.load(exp_model_path)
+            from station_experimental import EXP_FEATURES, load_artifact, predict_experimental
+            artifact = load_artifact(exp_model_path)
             if (artifact.get("validation_status") != "experimental_small_edge"
                     or artifact.get("features") != list(EXP_FEATURES)):
                 return {"available": False, "reason": "Experimental station model failed its schema check."}

@@ -4,7 +4,6 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-import joblib
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,7 +25,7 @@ def test_published_experimental_report_is_honest():
 
 
 def test_artifact_matches_schema_and_shrinks_toward_persistence():
-    artifact = joblib.load(se.EXP_MODEL_PATH)
+    artifact = se.load_artifact()
     assert artifact["features"] == list(se.EXP_FEATURES)
     assert artifact["validation_status"] == "experimental_small_edge"
     assert artifact["shrink"] == 0.5

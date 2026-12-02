@@ -13,7 +13,6 @@ import json
 import math
 from pathlib import Path
 
-import joblib
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
@@ -22,7 +21,7 @@ from sklearn.metrics import mean_absolute_error
 from station_forecast import BREAKPOINTS, FEATURES, POLLUTANTS, DEFAULT_HISTORY
 
 ROOT = Path(__file__).resolve().parents[1]
-EXP_MODEL_PATH = ROOT / "models" / "airaware_station_experimental.joblib"
+EXP_MODEL_PATH = ROOT / "models" / "airaware_station_experimental.json"
 EXP_REPORT_PATH = ROOT / "reports" / "station_experimental_validation.json"
 EXP_FEATURES = tuple(FEATURES) + ("aqi_change_24h", "aqi_change_prior_24h")
 SHRINK = 0.5
@@ -39,10 +38,50 @@ def experimental_row(features: dict) -> dict:
     return row
 
 
+def export_portable(model) -> dict:
+    """Plain-JSON copy of a fitted HistGradientBoostingRegressor.
+
+    Pickles break across scikit-learn versions; this is read with numpy only.
+    """
+    trees = []
+    for stage in model._predictors:
+        nodes = stage[0].nodes
+        trees.append({
+            "leaf": [bool(x) for x in nodes["is_leaf"]],
+            "value": [float(x) for x in nodes["value"]],
+            "feature": [int(x) for x in nodes["feature_idx"]],
+            "threshold": [float(x) for x in nodes["num_threshold"]],
+            "nan_left": [bool(x) for x in nodes["missing_go_to_left"]],
+            "left": [int(x) for x in nodes["left"]],
+            "right": [int(x) for x in nodes["right"]],
+        })
+    return {"baseline": float(np.ravel(model._baseline_prediction)[0]), "trees": trees}
+
+
+def portable_delta(model: dict, values: list[float]) -> float:
+    total = float(model["baseline"])
+    for tree in model["trees"]:
+        i = 0
+        while not tree["leaf"][i]:
+            x = values[tree["feature"][i]]
+            if x is None or not math.isfinite(x):
+                go_left = tree["nan_left"][i]
+            else:
+                go_left = x <= tree["threshold"][i]
+            i = tree["left"][i] if go_left else tree["right"][i]
+        total += tree["value"][i]
+    return total
+
+
 def predict_experimental(artifact: dict, features: dict) -> float:
-    frame = pd.DataFrame([experimental_row(features)], columns=list(EXP_FEATURES))
-    delta = float(artifact["model"].predict(frame)[0])
+    row = experimental_row(features)
+    values = [float(row[name]) for name in EXP_FEATURES]
+    delta = portable_delta(artifact["model"], values)
     return float(features["aqi_current"]) + float(artifact.get("shrink", SHRINK)) * delta
+
+
+def load_artifact(path: Path = EXP_MODEL_PATH) -> dict:
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def _hourly_matrix(path: Path):
@@ -197,8 +236,18 @@ def train_experimental(history_path: Path = DEFAULT_HISTORY, *,
     Path(report_path).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if report["forecast_enabled"]:
         Path(model_path).parent.mkdir(parents=True, exist_ok=True)
-        joblib.dump({"model": _fit(frame), "features": list(EXP_FEATURES), "shrink": SHRINK,
-                     "validation_status": STATUS, "report": str(Path(report_path).name)}, model_path)
+        fitted = _fit(frame)
+        artifact = {"model": export_portable(fitted), "features": list(EXP_FEATURES),
+                    "shrink": SHRINK, "validation_status": STATUS,
+                    "report": str(Path(report_path).name)}
+        # Portable export must reproduce scikit-learn exactly before it is published.
+        probe = frame[list(EXP_FEATURES)].sample(200, random_state=0)
+        expected = fitted.predict(probe)
+        got = np.array([portable_delta(artifact["model"], [float(v) for v in r])
+                        for r in probe.to_numpy(float)])
+        if not np.allclose(expected, got, atol=1e-6):
+            raise RuntimeError("Portable model export does not match scikit-learn.")
+        Path(model_path).write_text(json.dumps(artifact), encoding="utf-8")
     elif Path(model_path).exists():
         Path(model_path).unlink()
     return report
