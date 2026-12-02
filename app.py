@@ -4523,7 +4523,12 @@ Current monitoring data may also be delayed.
 
 elif page == "Next-Day Forecast":
 
+    import importlib
+
     import forecast_showcase
+
+    # Reload so a redeploy always serves the latest page code, not a cached module.
+    importlib.reload(forecast_showcase)
 
     forecast_showcase.render()
 
