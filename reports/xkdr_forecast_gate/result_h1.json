@@ -1,0 +1,82 @@
+{
+ "config": {
+  "horizon_days": 1,
+  "model": "HistGradientBoostingRegressor(loss=absolute_error,max_depth=2,max_iter=300,learning_rate=0.05,min_samples_leaf=100,random_state=42)",
+  "target": "aqi(t+H) - aqi(t)",
+  "shrink": 0.5,
+  "bar": 0.05,
+  "anchors_utc_hours": [
+   0,
+   6,
+   12,
+   18
+  ],
+  "split_q": 0.8,
+  "purge_days": 2,
+  "grid_deg": 2
+ },
+ "features": [
+  "aqi",
+  "lag24",
+  "lag48",
+  "mean3",
+  "d1",
+  "d2",
+  "hs",
+  "hc",
+  "ws",
+  "wc",
+  "doy_s",
+  "doy_c",
+  "reg",
+  "reg_tr",
+  "nat",
+  "nat_tr",
+  "dev",
+  "lat",
+  "lon",
+  "s1",
+  "s1_d",
+  "s2",
+  "s2_d",
+  "s3",
+  "s3_d",
+  "s4",
+  "s4_d",
+  "s5",
+  "s5_d",
+  "s6",
+  "s6_d",
+  "s7",
+  "s7_d"
+ ],
+ "stations_total": 572,
+ "rows": 538363,
+ "split": "2026-07-11 03:36:00.000000768+00:00",
+ "temporal": {
+  "samples": 26904,
+  "stations": 534,
+  "model_mae": 14.251,
+  "persistence_mae": 14.573,
+  "mean3_mae": 16.597,
+  "best_baseline": 14.573,
+  "improvement_pct": 2.205
+ },
+ "station_holdout": {
+  "samples": 5686,
+  "stations": 112,
+  "model_mae": 11.547,
+  "persistence_mae": 11.781,
+  "mean3_mae": 13.448,
+  "best_baseline": 11.781,
+  "improvement_pct": 1.991
+ },
+ "temporal_pass": false,
+ "station_pass": false,
+ "PASS": false,
+ "train_rows_temporal": 427912,
+ "test_window": [
+  "2026-07-11 06:00:00+00:00",
+  "2026-09-29 12:00:00+00:00"
+ ]
+}
