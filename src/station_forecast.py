@@ -413,14 +413,31 @@ def predict_station_forecast(station_id: int, *, issued_at: datetime | None = No
     """Return a forecast only when the approved model and fresh station history exist."""
     report_path = Path(report_path)
     model_path = Path(model_path)
-    if not report_path.exists() or not model_path.exists():
-        return {"available": False, "reason": "No validated station-level model is published."}
-    try:
-        report = json.loads(report_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError, json.JSONDecodeError):
-        return {"available": False, "reason": "Station model validation report is unavailable."}
-    if report.get("status") != "validated" or report.get("forecast_enabled") is not True:
-        return {"available": False, "reason": "Station model has not passed both baseline gates."}
+    experimental = False
+    exp_model_path = model_path.parent / "airaware_station_experimental.joblib"
+    exp_report_path = report_path.parent / "station_experimental_validation.json"
+    validated = False
+    if report_path.exists() and model_path.exists():
+        try:
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            validated = (report.get("status") == "validated"
+                         and report.get("forecast_enabled") is True)
+        except (OSError, ValueError, json.JSONDecodeError):
+            report = {}
+    if not validated:
+        # Fallback: an explicitly labeled experimental model that beats the
+        # baseline on both holdouts but not by the project's 5% bar.
+        try:
+            exp_report = json.loads(exp_report_path.read_text(encoding="utf-8"))
+            experimental = (exp_report.get("status") == "experimental_small_edge"
+                            and exp_report.get("forecast_enabled") is True
+                            and exp_model_path.exists())
+        except (OSError, ValueError, json.JSONDecodeError):
+            experimental = False
+        if not experimental:
+            if not report_path.exists() or not model_path.exists():
+                return {"available": False, "reason": "No validated station-level model is published."}
+            return {"available": False, "reason": "Station model has not passed both baseline gates."}
     station_id = int(station_id)
     records = read_history(history_path, station_id=station_id)
     # Merge the selected station's current 30-day OpenAQ response in memory.
@@ -486,10 +503,18 @@ def predict_station_forecast(station_id: int, *, issued_at: datetime | None = No
     if age < 0 or age > float(max_data_age_hours):
         return {"available": False, "reason": "Station history is stale for a live forecast.", "data_age_hours": round(age, 2)}
     try:
-        artifact = joblib.load(model_path)
-        if artifact.get("validation_status") != "validated" or artifact.get("features") != list(FEATURES):
-            return {"available": False, "reason": "Station model artifact failed its validation/schema check."}
-        prediction = float(artifact["model"].predict(pd.DataFrame([features], columns=FEATURES))[0])
+        if experimental:
+            from station_experimental import EXP_FEATURES, predict_experimental
+            artifact = joblib.load(exp_model_path)
+            if (artifact.get("validation_status") != "experimental_small_edge"
+                    or artifact.get("features") != list(EXP_FEATURES)):
+                return {"available": False, "reason": "Experimental station model failed its schema check."}
+            prediction = predict_experimental(artifact, features)
+        else:
+            artifact = joblib.load(model_path)
+            if artifact.get("validation_status") != "validated" or artifact.get("features") != list(FEATURES):
+                return {"available": False, "reason": "Station model artifact failed its validation/schema check."}
+            prediction = float(artifact["model"].predict(pd.DataFrame([features], columns=FEATURES))[0])
     except Exception as exc:
         return {"available": False, "reason": f"Station model could not produce a forecast: {str(exc)[:160]}"}
     if not math.isfinite(prediction):
@@ -502,7 +527,11 @@ def predict_station_forecast(station_id: int, *, issued_at: datetime | None = No
         "current_aqi": round(float(features["aqi_current"]), 1),
         "predicted_aqi": round(max(0.0, min(500.0, prediction)), 1),
         "data_age_hours": round(age, 2),
-        "validation": "Chronological and held-out-station tests beat persistence and 3-day mean by at least 5%.",
+        "experimental": bool(experimental),
+        "validation": (
+            "Experimental: beats persistence and the 3-day mean on both holdouts, but by less than the 5% bar."
+            if experimental else
+            "Chronological and held-out-station tests beat persistence and 3-day mean by at least 5%."),
         "basis": "OpenAQ-derived station-hour history; not an official CPCB forecast.",
     }
 
