@@ -75,23 +75,16 @@ def headline_stats(report: dict) -> dict:
 
 CSS = """
 <style>
-.fc-hero {position: relative; overflow: hidden; padding: 34px 36px 30px; border-radius: 28px;
-  border: 1px solid rgba(85,226,176,.30);
-  background: radial-gradient(900px 340px at 0% 0%, rgba(85,226,176,.20), transparent 62%),
-              radial-gradient(700px 320px at 100% 100%, rgba(96,165,250,.16), transparent 60%),
-              linear-gradient(160deg, rgba(14,24,34,.96), rgba(9,14,22,.96));
-  box-shadow: 0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);}
-.fc-kicker {display:inline-block; padding: 5px 14px; border-radius: 999px; font-size: .72rem; letter-spacing: .16em;
-  text-transform: uppercase; color: #55e2b0; font-weight: 700; background: rgba(85,226,176,.10); border: 1px solid rgba(85,226,176,.28);}
-.fc-big {font-size: 3.4rem; font-weight: 800; line-height: 1.04; letter-spacing: -.02em; margin: 16px 0 10px;
-  background: linear-gradient(95deg, #ffffff 10%, #9ff3d6 55%, #8cc4ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent;}
-.fc-sub {color: #a9b6c5; font-size: 1.04rem; line-height: 1.6; max-width: 58rem;}
-.fc-grid {display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin-top: 24px;}
-.fc-tile {padding: 18px 20px; border-radius: 18px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09);
-  backdrop-filter: blur(6px); transition: transform .2s ease, border-color .2s ease;}
-.fc-tile:hover {transform: translateY(-3px); border-color: rgba(85,226,176,.45);}
-.fc-tile b {display:block; font-size: 1.8rem; font-weight: 750; color:#f4f7fb; letter-spacing: -.01em;}
-.fc-tile span {color:#8e9db0; font-size:.86rem;}
+.fc-hero {padding: 28px 32px 24px; border-radius: 20px; border: 1px solid rgba(255,255,255,.08); background: #0f1620;}
+.fc-kicker {font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: #55e2b0; font-weight: 600;}
+.fc-big {font-size: 2.5rem; font-weight: 700; line-height: 1.12; letter-spacing: -.015em; margin: 10px 0 10px; color: #f4f7fb;}
+.fc-big em {font-style: normal; color: #55e2b0;}
+.fc-sub {color: #9aa7b6; font-size: 1rem; line-height: 1.6; max-width: 56rem;}
+.fc-grid {display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.08);}
+.fc-tile {padding: 0 20px; border-left: 1px solid rgba(255,255,255,.08);}
+.fc-tile:first-child {padding-left: 0; border-left: 0;}
+.fc-tile b {display:block; font-size: 1.5rem; font-weight: 700; color:#f4f7fb;}
+.fc-tile span {color:#8392a3; font-size:.84rem;}
 .fc-trust {display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin: 20px 0 10px;}
 .fc-card {padding: 18px 20px; border-radius: 18px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03);
   color:#bcc7d4; font-size:.92rem; line-height: 1.55; transition: transform .2s ease;}
@@ -112,7 +105,7 @@ CSS = """
 .fc-r-star {background: linear-gradient(180deg, rgba(85,226,176,.12), rgba(255,255,255,.03)); box-shadow: 0 0 0 1px rgba(85,226,176,.35), 0 12px 30px rgba(85,226,176,.10);}
 .fc-verdict {padding: 14px 18px; border-radius: 14px; font-size:.95rem; color:#d6dee8; border: 1px solid rgba(96,165,250,.30); background: rgba(96,165,250,.08);}
 .fc-chartwrap {padding: 18px 14px 6px; border-radius: 20px; border: 1px solid rgba(255,255,255,.08); background: rgba(10,16,24,.7); margin: 10px 0;}
-@media (max-width: 800px) {.fc-grid, .fc-trust, .fc-res {grid-template-columns: 1fr;} .fc-big {font-size: 2.3rem;} .fc-hero {padding: 24px 20px;}}
+@media (max-width: 800px) {.fc-grid, .fc-trust, .fc-res {grid-template-columns: 1fr;} .fc-big {font-size: 1.9rem;} .fc-hero {padding: 22px 18px;} .fc-tile {padding: 10px 0; border-left: 0; border-top: 1px solid rgba(255,255,255,.08);} .fc-tile:first-child {border-top: 0;}}
 </style>
 """
 
@@ -161,7 +154,7 @@ def hero_html(report: dict) -> str:
     return f"""
 <div class="fc-hero">
   <div class="fc-kicker">Next-day AQI forecast &middot; city level</div>
-  <div class="fc-big">{escape(s['improvement'])} lower error than &ldquo;tomorrow = today&rdquo;</div>
+  <div class="fc-big"><em>{escape(s['improvement'])}</em> lower error than &ldquo;tomorrow = today&rdquo;</div>
   <div class="fc-sub">A Random Forest trained on 2015&ndash;2020 CPCB city data and scored on later dates it never saw:
   {escape(s['rows'])} city-days from {escape(s['period'])}. Average miss {escape(s['model_mae'])} AQI points versus
   {escape(s['persistence_mae'])} for repeating today&rsquo;s AQI.</div>
