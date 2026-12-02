@@ -124,9 +124,9 @@ The repository now includes a scheduled, public evidence collector for the live 
 
 The ledger starts empty. A forecast is not an evaluated result until a later eligible same-station observation is collected. The target is an experimental station snapshot, not official CPCB AQI or a regulatory 24-hour average. Historical city-day metrics must not be presented as prospective station performance.
 
-## Next-Day Forecast page
+## City-model evidence panel
 
-The dashboard opens on a city-level next-day forecast built from the 2015-2020 CPCB city dataset. On later dates in the same 26 cities it has 12.8% lower MAE than tomorrow=today (16.41 vs 18.81). It is not validated on unseen cities and it is not a live forecast. Held-out numbers are exported by `src/export_city_forecast_showcase.py`.
+Latest Air, the landing page, has a collapsed "How reliable is the forecast?" panel. It shows the city-level next-day model's held-out test: on later dates in the same 26 cities it has 12.8% lower MAE than tomorrow=today (16.41 vs 18.81). It is not validated on unseen cities, and it is not a live forecast. Held-out numbers are exported by `src/export_city_forecast_showcase.py`.
 
 ## Dashboard
 

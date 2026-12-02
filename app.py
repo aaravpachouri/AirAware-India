@@ -3474,8 +3474,6 @@ page = st.sidebar.radio(
 
         "Latest Air",
 
-        "Next-Day Forecast",
-
         "Historical Research",
 
         "Model Performance",
@@ -4487,7 +4485,15 @@ if page == "Latest Air":
 
     st.divider()
 
+    with st.expander("How reliable is the forecast? Historical evidence for the city model"):
+        import importlib
 
+        import forecast_showcase
+
+        importlib.reload(forecast_showcase)
+        forecast_showcase.render(show_title=False)
+
+    st.divider()
 
     st.markdown("### Data & Research Note")
 
@@ -4518,19 +4524,6 @@ Current monitoring data may also be delayed.
 # HISTORICAL RESEARCH
 
 # ==========================================================
-
-
-
-elif page == "Next-Day Forecast":
-
-    import importlib
-
-    import forecast_showcase
-
-    # Reload so a redeploy always serves the latest page code, not a cached module.
-    importlib.reload(forecast_showcase)
-
-    forecast_showcase.render()
 
 
 
@@ -4575,7 +4568,7 @@ elif page == "Historical Research":
 
         '<div class="aa-note">Historical research mode · 2015–2020 dataset. '
         'Dates up to 2019-05-24 were used to train the model, so forecast errors on those dates are optimistic. '
-        'For the honest out-of-sample test, see Next-Day Forecast.</div>',
+        'For the honest out-of-sample test, see the evidence panel on Latest Air.</div>',
 
         unsafe_allow_html=True,
 
