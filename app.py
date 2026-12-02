@@ -3893,11 +3893,12 @@ if page == "Latest Air":
     if station_forecast.get("available") and station_forecast.get("thin_input"):
         st.warning(
             "Tomorrow's value is an experimental station ML estimate from THIN input: this station "
-            "has fewer hourly readings or pollutants than the normal rule (at least 8 hours in the "
-            "last 24 for 2+ pollutants including PM2.5 or PM10, instead of 16 hours for 3+). "
-            "On held-out tests with this thinner input the model was only about 2% better than "
-            "persistence on later dates and no better than the best baseline on unseen stations, "
-            "so treat it as a rough research estimate, not a validated or official CPCB forecast."
+"has fewer hourly readings or pollutants than the normal rule (at least 8 hours in the "
+            "last 24 for PM2.5 or PM10, instead of 16 hours for 3+ pollutants), so the input AQI may be "
+            "based on a single pollutant and can understate the full index. On held-out tests with thin "
+            "input the model was only about 2% better than persistence on later dates and no better on "
+            "unseen stations; single-pollutant cases have too few test samples to validate. "
+            "Treat it as a rough research estimate, not a validated or official CPCB forecast."
         )
         st.caption(
             f"ML input-window AQI (thin): {station_forecast.get('current_aqi')} · "
@@ -3933,6 +3934,8 @@ if page == "Latest Air":
             f"Tomorrow shows a fresh snapshot reference ({round(snapshot_fallback)}), not a forecast. "
             "Hourly coverage is insufficient and no validated station ML model is published."
         )
+        if station_forecast.get("reason"):
+            st.caption("Station ML forecast status: " + str(station_forecast.get("reason")))
         st.caption(
             f"Forecast target: {station_forecast.get('target_at')} · "
             f"Station history age: {station_forecast.get('data_age_hours')} hours · "

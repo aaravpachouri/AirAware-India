@@ -29,54 +29,64 @@
   "history_start_utc": "2026-10-11T22:00:00+00:00",
   "minimum_required_improvement_pct": 5,
   "model": "HistGradientBoostingRegressor (absolute error, depth 2, 300 iterations, lr 0.05), delta target shrunk 50% toward persistence",
-  "note": "Experimental research estimate. Beats the best baseline on both holdouts but by less than the project's 5% bar, on about nine test days. Not an official CPCB forecast.",
-  "rows_only_in_thin_rule": 99853,
+  "note": "Experimental research estimate. Beats the best baseline on both holdouts but by less than the project's 5% bar, on about nine test days. Thin-input rule (8h, 1+ pollutant incl. PM): see thin_only_slice for the edge on rows the strict rule would reject; single-pollutant rows have very few test samples. Not an official CPCB forecast.",
+  "rows_only_in_thin_rule": 102129,
   "schema_version": 1,
   "station_holdout": {
-    "best_baseline_mae": 26.904,
-    "improvement_over_best_baseline_pct": 2.152,
-    "model_mae": 26.325,
-    "persistence_mae": 26.904,
-    "samples": 590,
-    "stations": 96,
-    "three_day_mean_mae": 31.163
+    "best_baseline_mae": 27.302,
+    "improvement_over_best_baseline_pct": 2.113,
+    "model_mae": 26.725,
+    "persistence_mae": 27.302,
+    "samples": 596,
+    "stations": 97,
+    "three_day_mean_mae": 31.637
   },
-  "stations": 478,
+  "stations": 481,
   "status": "experimental_small_edge",
   "temporal_holdout": {
-    "best_baseline_mae": 26.447,
-    "improvement_over_best_baseline_pct": 2.569,
-    "model_mae": 25.768,
-    "persistence_mae": 26.447,
-    "samples": 3288,
-    "stations": 467,
-    "three_day_mean_mae": 30.032
+    "best_baseline_mae": 26.499,
+    "improvement_over_best_baseline_pct": 2.646,
+    "model_mae": 25.798,
+    "persistence_mae": 26.499,
+    "samples": 3308,
+    "stations": 470,
+    "three_day_mean_mae": 30.125
   },
   "temporal_split_utc": "2026-11-20T18:00:00+00:00",
   "thin_input_rule": {
     "min_hours_per_pollutant_in_24h": 8,
-    "min_pollutants": 2,
+    "min_pollutants": 1,
     "strict_rule": "16 hours, 3 pollutants"
   },
   "thin_only_slice": {
+    "single_pollutant_rows": {
+      "station": {
+        "note": "too few samples to score",
+        "samples": 0
+      },
+      "temporal": {
+        "note": "too few samples to score",
+        "samples": 18
+      }
+    },
     "station": {
       "best_baseline_mae": 46.139,
-      "improvement_over_best_baseline_pct": -0.193,
-      "model_mae": 46.228,
+      "improvement_over_best_baseline_pct": -0.269,
+      "model_mae": 46.262,
       "persistence_mae": 47.37,
       "samples": 53,
       "stations": 34,
       "three_day_mean_mae": 46.139
     },
     "temporal": {
-      "best_baseline_mae": 28.321,
-      "improvement_over_best_baseline_pct": 2.293,
-      "model_mae": 27.671,
-      "persistence_mae": 28.321,
-      "samples": 597,
-      "stations": 261,
-      "three_day_mean_mae": 30.959
+      "best_baseline_mae": 28.536,
+      "improvement_over_best_baseline_pct": 2.219,
+      "model_mae": 27.903,
+      "persistence_mae": 28.536,
+      "samples": 617,
+      "stations": 264,
+      "three_day_mean_mae": 31.428
     }
   },
-  "training_rows": 388670
+  "training_rows": 390946
 }
