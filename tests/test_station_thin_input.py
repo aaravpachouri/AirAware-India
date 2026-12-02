@@ -39,12 +39,16 @@ def test_full_coverage_station_is_not_marked_thin(tmp_path):
     assert result["thin_input"] is False
 
 
-def test_single_pollutant_station_is_still_refused(tmp_path):
+def test_pm_only_station_gets_thin_forecast_but_non_particulate_is_refused(tmp_path):
     anchor = datetime(2026, 12, 2, 12, tzinfo=timezone.utc)
-    result = sf.predict_station_forecast(
+    pm_only = sf.predict_station_forecast(
         999003, issued_at=anchor, history_path=tmp_path / "none.jsonl.gz",
         additional_observations=_obs(anchor, pollutants=("pm25",)))
-    assert result["available"] is False
+    assert pm_only["available"] is True and pm_only["thin_input"] is True
+    no_pm = sf.predict_station_forecast(
+        999004, issued_at=anchor, history_path=tmp_path / "none.jsonl.gz",
+        additional_observations=_obs(anchor, pollutants=("no2",)))
+    assert no_pm["available"] is False
 
 
 def test_history_index_is_reused_and_refreshed_when_file_changes(tmp_path):

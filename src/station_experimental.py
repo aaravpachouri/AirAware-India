@@ -196,7 +196,7 @@ def train_experimental(history_path: Path = DEFAULT_HISTORY, *,
                        model_path: Path = EXP_MODEL_PATH,
                        report_path: Path = EXP_REPORT_PATH) -> dict:
     matrix = _hourly_matrix(Path(history_path))
-    # Thin-input training/validation: looser coverage (8 of 24 hours, 2 pollutants).
+    # Thin-input training/validation: looser coverage (8 of 24 hours, 1+ pollutant incl. PM).
     frame = build_frame(matrix=matrix, min_hours=THIN_MIN_HOURS, min_pollutants=THIN_MIN_POLLUTANTS)
     strict_keys = build_frame(matrix=matrix)[["station_id", "issued_at"]]
     strict_keys["strict"] = True
@@ -225,7 +225,14 @@ def train_experimental(history_path: Path = DEFAULT_HISTORY, *,
     station = _score(s_test, _predict(s_model, s_test))
     # Slice: only the rows the strict 16-hour/3-pollutant rule would have rejected.
     t_thin, s_thin = t_test[~t_test["strict"]], s_test[~s_test["strict"]]
+    t_one, s_one = t_test[t_test["n_pollutants"] == 1], s_test[s_test["n_pollutants"] == 1]
     thin_slice = {
+        "single_pollutant_rows": {
+            "temporal": _score(t_one, _predict(t_model, t_one)) if len(t_one) >= 20 else
+                        {"samples": int(len(t_one)), "note": "too few samples to score"},
+            "station": _score(s_one, _predict(s_model, s_one)) if len(s_one) >= 20 else
+                       {"samples": int(len(s_one)), "note": "too few samples to score"},
+        },
         "temporal": _score(t_thin, _predict(t_model, t_thin)) if len(t_thin) >= 20 else None,
         "station": _score(s_thin, _predict(s_model, s_thin)) if len(s_thin) >= 20 else None,
     }
@@ -251,8 +258,8 @@ def train_experimental(history_path: Path = DEFAULT_HISTORY, *,
         "stations": int(len(ids)), "training_rows": int(len(frame)),
         "note": "Experimental research estimate. Beats the best baseline on both holdouts "
                 "but by less than the project's 5% bar, on about nine test days. "
-                "Thin-input rule (8h, 2 pollutants): on rows the strict rule would reject, the edge is "
-                "about +2.3% on later dates and about -0.2% (a tie, 53 samples) on unseen stations. "
+                "Thin-input rule (8h, 1+ pollutant incl. PM): see thin_only_slice for the edge on rows "
+                "the strict rule would reject; single-pollutant rows have very few test samples. "
                 "Not an official CPCB forecast.",
     }
     Path(report_path).parent.mkdir(parents=True, exist_ok=True)

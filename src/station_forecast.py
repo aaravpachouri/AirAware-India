@@ -36,7 +36,7 @@ MIN_HISTORY_DAYS = 30
 # Thin-input mode (experimental model only): looser coverage so more stations
 # can show an estimate. Always labelled as thin input in the app.
 THIN_MIN_HOURS = 8
-THIN_MIN_POLLUTANTS = 2
+THIN_MIN_POLLUTANTS = 1
 
 # Continuous CPCB-style breakpoints avoid artificial gaps between integer bands.
 BREAKPOINTS = {
