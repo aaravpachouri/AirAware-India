@@ -76,4 +76,4 @@ jobs:
             exit 0
           fi
           git commit -m "Update validated station trend model"
-          git push origin HEAD:main
+          bash scripts/push_with_retry.sh

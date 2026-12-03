@@ -109,4 +109,4 @@ jobs:
             exit 0
           fi
           git commit -m "Update adaptive monthly station forecasts and verification ledger"
-          git push origin HEAD:main
+          bash scripts/push_with_retry.sh

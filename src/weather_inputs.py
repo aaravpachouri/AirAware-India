@@ -10,10 +10,12 @@ Open-Meteo data is CC BY 4.0; ERA5/IFS/ICON/GFS sources apply.
 """
 from __future__ import annotations
 
+import functools
 import gzip
 import json
 import math
 import time
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -180,6 +182,142 @@ def fetch_all(start: str, end: str, path: Path = WEATHER_PATH, om_path: Path | N
         store = fetch_cells(cells[:i + 5], store["start"], end, store, batch=5)
         save_store(store, path)
     return store
+
+
+class RateLimited(RuntimeError):
+    """Open-Meteo's hourly or daily cap was hit; keep what was fetched and try again next run."""
+
+
+def _get_paced(url: str, params: dict) -> object:
+    try:
+        return _get(url, params)
+    except RuntimeError as exc:
+        if "rate limit" in str(exc).lower():
+            raise RateLimited(str(exc)) from exc
+        raise
+
+
+def station_cells_from_history(om_path: Path | None = None) -> tuple[list, str]:
+    """Distinct weather grid cells for every station, and the first day of station history."""
+    om = json.load(gzip.open(om_path or ROOT / "data" / "open_meteo_station_history.json.gz", "rt"))
+    cells = sorted({cell_of(v["lat"], v["lon"]) for v in om["stations"].values()})
+    return cells, str(om["time"][0])[:10]
+
+
+def _cell_days(cols: dict, blocks_per_day: int) -> int:
+    lengths = [len(v) for v in cols.values()]
+    return (min(lengths) // blocks_per_day) if lengths else 0
+
+
+def coverage(store: dict, cells, through: str | None = None) -> float:
+    """Share of grid cells whose stored weather reaches `through` (default: the store's own end day)."""
+    if not cells:
+        return 0.0
+    per_day = 24 // BLOCK
+    start = date.fromisoformat(store.get("start", "1970-01-01")[:10]) if store.get("start") else None
+    if start is None:
+        return 0.0
+    target = (date.fromisoformat(through) - start).days + 1 if through else max(
+        (_cell_days(c, per_day) for c in store.get("cells", {}).values()), default=0)
+    if target <= 0:
+        return 0.0
+    ok = sum(1 for c in cells if _cell_days(store.get("cells", {}).get(cell_key(c), {}), per_day) >= target)
+    return ok / len(cells)
+
+
+def update_store(path: Path = WEATHER_PATH, *, today: date | None = None, cell_day_budget: int = 2400,
+                 om_path: Path | None = None, batch: int = 5, pause: float = 6.0, fetch=None) -> dict:
+    """Bring the weather cache up to date, paced so Open-Meteo's free limits are never the failure.
+
+    Append-only and resumable: cells that already have data only fetch the missing days (stale cells
+    first, because they are cheap), then empty cells backfill until the per-run budget of
+    cell-days is spent. A rate-limit reply stops the run cleanly with partial progress saved.
+    Only complete days older than two days are kept, so a half-finished forecast archive day never enters training.
+    """
+    fetch = fetch or _get_paced
+    today = today or datetime.now(timezone.utc).date()
+    end_day = today - timedelta(days=2)
+    cells, first_day = station_cells_from_history(om_path)
+    store = load_store(path)
+    store.setdefault("cells", {})
+    store.setdefault("start", first_day)
+    store.setdefault("block_hours", BLOCK)
+    start = date.fromisoformat(store["start"][:10])
+    per_day = 24 // BLOCK
+    cols = [_col(v, l) for v in VARS for l in LEADS]
+    wanted_days = (end_day - start).days + 1
+    jobs = []  # (days_have, cell)
+    for c in cells:
+        have = _cell_days(store["cells"].get(cell_key(c), {}), per_day)
+        if have < wanted_days:
+            jobs.append((have, c))
+    # Cells with some data first (cheap top-ups), then empty cells.
+    jobs.sort(key=lambda j: (j[0] == 0, -j[0]))
+    result = {"cells_total": len(cells), "cells_updated": 0, "cell_days_fetched": 0,
+              "rate_limited": False, "end_day": end_day.isoformat()}
+    spent = 0
+    i = 0
+    try:
+        while i < len(jobs) and spent < cell_day_budget:
+            have0 = jobs[i][0]
+            group = [j for j in jobs[i:i + batch] if j[0] == have0]
+            i += len(group)
+            fetch_start = start + timedelta(days=have0)
+            data = fetch(PREV_URL, {"latitude": ",".join(str(c[0]) for _, c in group),
+                                    "longitude": ",".join(str(c[1]) for _, c in group),
+                                    "start_date": fetch_start.isoformat(), "end_date": end_day.isoformat(),
+                                    "timezone": "UTC", "hourly": ",".join(cols)})
+            data = data if isinstance(data, list) else [data]
+            for (_, c), d in zip(group, data):
+                h = d["hourly"]
+                new = {col: _blocks(h.get(col, [])) for col in cols if "wind_direction" not in col}
+                for ld in LEADS:
+                    sp = np.array([np.nan if x is None else x for x in h.get(_col("wind_speed_10m", ld), [])], float)
+                    dr = np.radians(np.array([np.nan if x is None else x for x in h.get(_col("wind_direction_10m", ld), [])], float))
+                    new[_col("wind_u", ld)] = _blocks(list(-sp * np.sin(dr)))
+                    new[_col("wind_v", ld)] = _blocks(list(-sp * np.cos(dr)))
+                full = (min(len(v) for v in new.values()) // per_day) * per_day
+                if full == 0:
+                    continue
+                old = store["cells"].get(cell_key(c), {})
+                keep = have0 * per_day
+                store["cells"][cell_key(c)] = {k: list(old.get(k, [])[:keep]) + v[:full] for k, v in new.items()} \
+                    if keep else {k: v[:full] for k, v in new.items()}
+                result["cells_updated"] += 1
+                spent += full // per_day
+            result["cell_days_fetched"] = spent
+            store["end"] = end_day.isoformat()
+            save_store(store, path)
+            time.sleep(pause)
+    except RateLimited as exc:
+        result["rate_limited"] = True
+        result["note"] = str(exc)[:120]
+    store["end"] = end_day.isoformat()
+    save_store(store, path)
+    result["coverage"] = round(coverage(store, cells, end_day.isoformat()), 4)
+    return result
+
+
+@functools.lru_cache(maxsize=1)
+def _station_latlon_map() -> dict:
+    om = json.load(gzip.open(ROOT / "data" / "open_meteo_station_history.json.gz", "rt"))
+    return {int(k): (float(v["lat"]), float(v["lon"])) for k, v in om["stations"].items()}
+
+
+def station_latlon(station_id: int):
+    return _station_latlon_map().get(int(station_id))
+
+
+def live_weather_row(cols: dict, t0: pd.Timestamp, horizon: int, issued_at) -> dict | None:
+    """Weather features for one live forecast, built the same way training rows are."""
+    table = weather_table(cols, horizon)
+    block = int((pd.Timestamp(issued_at).tz_convert("UTC") - t0) / pd.Timedelta(hours=BLOCK)) - 1
+    if block < 0 or block >= len(table):
+        return None
+    row = table.iloc[block]
+    if row[["w_wind", "w_precip"]].isna().any():
+        return None
+    return {k: (None if pd.isna(v) else float(v)) for k, v in row.items()}
 
 
 if __name__ == "__main__":

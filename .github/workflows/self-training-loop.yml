@@ -1,0 +1,119 @@
+name: Self-training loop
+
+# One idempotent loop retrains every model as data arrives. It runs on several
+# schedules plus right after each sensor-ingestion run, because GitHub can delay or
+# drop a single cron tick; a recent healthy run makes extra triggers a no-op.
+on:
+  schedule:
+    - cron: "37 4 * * *"
+    - cron: "11 10 * * *"
+    - cron: "49 16 * * *"
+    - cron: "26 22 * * *"
+  workflow_run:
+    workflows: ["Prospective station validation"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Run even if a healthy run happened in the last 16 hours"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+  actions: read
+
+concurrency:
+  group: self-training-loop
+  cancel-in-progress: false
+
+jobs:
+  loop:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install runtime dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+      - name: Restore weather-forecast cache
+        uses: actions/cache/restore@v4
+        with:
+          path: data/weather_forecast_history.json.gz
+          key: weather-store-v1-${{ github.run_id }}
+          restore-keys: weather-store-v1-
+      - name: Run the loop (every step gated and isolated)
+        id: loop
+        continue-on-error: true
+        env:
+          LOOP_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          FORCE_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
+        run: |
+          set -o pipefail
+          args=""
+          if [ "$FORCE_RUN" = "true" ]; then args="--force"; fi
+          python src/self_training_loop.py $args | tee loop-result.json
+      - name: Save weather-forecast cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/weather_forecast_history.json.gz
+          key: weather-store-v1-${{ github.run_id }}
+      - name: Commit refreshed data, reports and gated models
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for p in data/open_meteo_station_history.json.gz data/forecast_accuracy_ledger.jsonl \
+                   reports/station_modelled_validation.json reports/forecast_accuracy.json \
+                   reports/station_multiday_validation.json reports/station_weather_multiday_validation.json \
+                   reports/loop_status.json reports/loop_badge.json \
+                   models/airaware_station_modelled.json models/airaware_station_multiday.json \
+                   models/airaware_station_weather_multiday.json; do
+            if [ -e "$p" ] || git ls-files --error-unmatch "$p" >/dev/null 2>&1; then git add -A -- "$p"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git commit -m "Self-training loop: refresh data, gated models and status"
+          bash scripts/push_with_retry.sh
+      - name: Open or refresh a GitHub issue when a step failed
+        if: steps.loop.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh label create self-training-loop --color D93F0B --description "Self-training loop needs attention" 2>/dev/null || true
+          {
+            echo "The self-training loop had failing steps in [this run](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})."
+            echo
+            jq -r '.steps | to_entries[] | select(.value.status=="failed") | "- **\(.key)**: \(.value.error // "failed")"' reports/loop_status.json || true
+            echo
+            echo "Models that were already published keep serving for up to 7 days. The loop retries on its next trigger; this issue closes itself when a run is healthy again."
+          } > issue-body.md
+          n=$(gh issue list --label self-training-loop --state open --json number -q '.[0].number')
+          if [ -n "$n" ]; then gh issue edit "$n" --body-file issue-body.md; else gh issue create --title "Self-training loop needs attention" --label self-training-loop --body-file issue-body.md; fi
+      - name: Close the issue once healthy again
+        if: steps.loop.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$(jq -r .overall reports/loop_status.json)" = "healthy" ]; then
+            for n in $(gh issue list --label self-training-loop --state open --json number -q '.[].number'); do
+              gh issue close "$n" --comment "Latest loop run is healthy."
+            done
+          fi
+      - name: Surface failure on the run
+        if: steps.loop.outcome == 'failure'
+        run: exit 1

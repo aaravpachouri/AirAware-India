@@ -95,7 +95,8 @@ def train_weather_multiday(history_path: Path = DEFAULT_HISTORY, *, model_path: 
               "weather_cells": len(store.get("cells", {})),
               "model": "HistGradientBoostingRegressor per horizon (absolute error, depth 2, 300 iterations, "
                        "lr 0.05), delta shrunk 50% toward the chosen anchor",
-              "gate": "beats best baseline (persistence, 3-day mean) on both holdouts",
+              "gate": "beats best baseline (persistence, 3-day mean) on both holdouts AND beats the same model "
+                      "without weather on both holdouts",
               "note": "Experimental research estimate on only about nine test days of one season. "
                       "Not an official CPCB forecast."}
     models = {}
@@ -132,6 +133,12 @@ def train_weather_multiday(history_path: Path = DEFAULT_HISTORY, *, model_path: 
         status = "validated" if ti >= 5 and si >= 5 else (
             "experimental_small_edge" if ti > 0 and si > 0 else "baseline_not_beaten")
         enabled = status != "baseline_not_beaten"
+        # Publish a weather model only if weather actually helps: lower error than the same
+        # model without weather on BOTH holdouts. Otherwise the weather-free model stays live.
+        no_t, no_s = res["no_weather"][0]["model_mae"], res["no_weather"][1]["model_mae"]
+        weather_helps = temporal["model_mae"] < no_t and station["model_mae"] < no_s
+        if enabled and not weather_helps:
+            enabled, status = False, "no_gain_from_weather"
         report["horizons"][str(h)] = {
             "horizon_days": h, "status": status, "forecast_enabled": enabled, "anchor": anchor,
             "temporal_holdout": temporal, "station_holdout": station,
