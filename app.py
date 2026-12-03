@@ -4054,6 +4054,7 @@ if page == "Latest Air":
             status = (
                 "Current station estimate" if day.get("status") == "current_estimate"
                 else "Validated forecast" if day.get("status") == "validated_forecast"
+                else "Experimental ML forecast · small edge, ~9 test days" if day.get("status") == "experimental_forecast"
                 else "Snapshot carry-forward · not a forecast" if day.get("status") == "snapshot_reference"
                 else "Recent-trend reference · unvalidated" if day.get("status") == "trend_reference"
                 else "Persistence baseline · ML not validated" if day.get("status") == "baseline_forecast"
@@ -4070,6 +4071,7 @@ if page == "Latest Air":
         st.dataframe(monthly_rows, hide_index=True, use_container_width=True)
         st.caption(
             f"Validated horizons: {monthly_outlook.get('validated_horizons_days', [])} · "
+            f"Experimental ML horizons: {monthly_outlook.get('experimental_horizons_days', [])} · "
             f"Station data age: {monthly_outlook.get('data_age_hours')} hours · "
             "OpenAQ-derived research estimates, not official CPCB forecasts. Trend references are unvalidated benchmarks; only validated status rows are ML."
         )

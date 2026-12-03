@@ -20,6 +20,8 @@ from station_forecast import (
     hourly_station_series, read_history,
 )
 
+from station_multiday import load_multiday, predict_multiday
+
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = ROOT / "models" / "airaware_monthly_station.joblib"
 REPORT_PATH = ROOT / "reports" / "monthly_station_validation.json"
@@ -312,7 +314,8 @@ def predict_remaining_month(station_id: int, *, issued_at=None,
                             timezone_name="Asia/Kolkata", history_path=None,
                             model_path=MODEL_PATH, report_path=REPORT_PATH,
                             additional_observations=None, max_data_age_hours=6.0,
-                            current_snapshot_aqi=None, snapshot_age_hours=None):
+                            current_snapshot_aqi=None, snapshot_age_hours=None,
+                            multiday_path=None):
     """Return today plus 30 dates; use ML, hourly persistence, or fresh snapshot reference explicitly."""
     history_path = Path(history_path) if history_path else ROOT/"data"/"station_hourly_history.jsonl.gz"
     try:
@@ -402,6 +405,11 @@ def predict_remaining_month(station_id: int, *, issued_at=None,
     }]
     cursor = local_today+timedelta(days=1)
     models = artifact.get("models", {})
+    # Custom model paths (tests, offline runs) do not pick up the shipped 2-3 day artifact.
+    use_shipped = multiday_path is not None or Path(model_path) == MODEL_PATH
+    multiday_models = ({int(k): v for k, v in (load_multiday(multiday_path) if multiday_path
+                                               else load_multiday()).get("models", {}).items()}
+                       if use_shipped else {})
     while cursor <= forecast_end:
         horizon = (cursor-local_today).days
         info = models.get(horizon) or models.get(str(horizon))
@@ -417,6 +425,18 @@ def predict_remaining_month(station_id: int, *, issued_at=None,
                              "aqi": round(value, 1), "lower_90": round(max(0, value-band), 1),
                              "upper_90": round(min(500, value+band), 1),
                              "status": "validated_forecast", "category": _category(value)})
+            except Exception:
+                days.append({"date": cursor.isoformat(), "horizon_days": horizon,
+                             "aqi": None, "status": "unavailable"})
+        elif model_data_ready and horizon in multiday_models:
+            entry = multiday_models[horizon]
+            try:
+                value = max(0.0, min(500.0, predict_multiday(entry, features)))
+                band = max(0.0, float(entry.get("residual_p90", 0)))
+                days.append({"date": cursor.isoformat(), "horizon_days": horizon,
+                             "aqi": round(value, 1), "lower_90": round(max(0, value-band), 1),
+                             "upper_90": round(min(500, value+band), 1),
+                             "status": "experimental_forecast", "category": _category(value)})
             except Exception:
                 days.append({"date": cursor.isoformat(), "horizon_days": horizon,
                              "aqi": None, "status": "unavailable"})
@@ -463,6 +483,7 @@ def predict_remaining_month(station_id: int, *, issued_at=None,
         "model_data_ready": model_data_ready,
         "forecast_days": 30,
         "validated_horizons_days": report.get("validated_horizons_days", []),
+        "experimental_horizons_days": sorted(multiday_models),
         "days": days,
         "reason": None if baseline_ready else "Current station history has not met freshness and pollutant coverage gates, and no fresh snapshot is available.",
         "basis": "OpenAQ-derived station-hour research estimates; not official CPCB AQI.",
