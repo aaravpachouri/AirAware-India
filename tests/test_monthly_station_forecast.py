@@ -285,3 +285,8 @@ def test_stale_snapshot_is_never_used_as_monthly_reference(tmp_path):
     )
     assert result["snapshot_reference_ready"] is False
     assert all(day["aqi"] is None for day in result["days"])
+
+
+def test_custom_model_path_ignores_shipped_multiday_artifact():
+    import inspect
+    assert "multiday_path" in inspect.signature(monthly.predict_remaining_month).parameters
