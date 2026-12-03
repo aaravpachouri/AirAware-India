@@ -21,6 +21,8 @@ from station_forecast import (
 )
 
 from station_multiday import load_multiday, predict_multiday
+from station_weather_multiday import load_weather_models, predict_weather
+import weather_inputs as _wi
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = ROOT / "models" / "airaware_monthly_station.joblib"
@@ -427,6 +429,26 @@ def predict_remaining_month(station_id: int, *, issued_at=None,
     multiday_models = ({int(k): v for k, v in (load_multiday(multiday_path) if multiday_path
                                                else load_multiday()).get("models", {}).items()}
                        if use_shipped else {})
+    # Weather-aware horizons are published by the self-training loop only when they beat the
+    # baselines AND the same model without weather; none may exist yet.
+    weather_models = ({int(k): v for k, v in load_weather_models().get("models", {}).items()}
+                      if use_shipped else {})
+    weather_live = {"tried": False, "data": None}
+
+    def _weather_for(horizon):
+        if not weather_live["tried"]:
+            weather_live["tried"] = True
+            try:
+                ll = _wi.station_latlon(sid)
+                if ll:
+                    weather_live["data"] = _wi.live_weather_columns(*ll)
+            except Exception:
+                weather_live["data"] = None
+        if not weather_live["data"]:
+            return None
+        cols, t0 = weather_live["data"]
+        return _wi.live_weather_row(cols, t0, horizon, anchor)
+
     while cursor <= forecast_end:
         horizon = (cursor-local_today).days
         info = models.get(horizon) or models.get(str(horizon))
@@ -442,6 +464,19 @@ def predict_remaining_month(station_id: int, *, issued_at=None,
                              "aqi": round(value, 1), "lower_90": round(max(0, value-band), 1),
                              "upper_90": round(min(500, value+band), 1),
                              "status": "validated_forecast", "category": _category(value)})
+            except Exception:
+                days.append({"date": cursor.isoformat(), "horizon_days": horizon,
+                             "aqi": None, "status": "unavailable"})
+        elif model_data_ready and horizon in weather_models and _weather_for(horizon) is not None:
+            entry = weather_models[horizon]
+            try:
+                value = max(0.0, min(500.0, predict_weather(entry, features, _weather_for(horizon))))
+                band = max(0.0, float(entry.get("residual_p90", 0)))
+                days.append({"date": cursor.isoformat(), "horizon_days": horizon,
+                             "aqi": round(value, 1), "lower_90": round(max(0, value-band), 1),
+                             "upper_90": round(min(500, value+band), 1),
+                             "status": "experimental_forecast", "model": "weather_aware",
+                             "category": _category(value)})
             except Exception:
                 days.append({"date": cursor.isoformat(), "horizon_days": horizon,
                              "aqi": None, "status": "unavailable"})
@@ -499,7 +534,7 @@ def predict_remaining_month(station_id: int, *, issued_at=None,
         "model_data_ready": model_data_ready,
         "forecast_days": 30,
         "validated_horizons_days": report.get("validated_horizons_days", []),
-        "experimental_horizons_days": sorted(multiday_models),
+        "experimental_horizons_days": sorted(set(multiday_models) | set(weather_models)),
         "days": days,
         "reason": None if baseline_ready else "Current station history has not met freshness and pollutant coverage gates, and no fresh snapshot is available.",
         "basis": "OpenAQ-derived station-hour research estimates; not official CPCB AQI.",

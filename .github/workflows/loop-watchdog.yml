@@ -1,0 +1,57 @@
+name: Loop watchdog
+
+# Independent check that the self-training loop keeps running. If it has been quiet
+# for more than 30 hours it triggers a run and opens an issue; the issue closes itself
+# when the loop is healthy again.
+on:
+  schedule:
+    - cron: "5 8 * * *"
+    - cron: "35 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  actions: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Check freshness of the loop and sensor ingestion
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python - <<'PY' > watch.txt
+          import json
+          from datetime import datetime, timezone
+          now = datetime.now(timezone.utc)
+          def age(path, key):
+              try:
+                  v = json.load(open(path))[key]
+                  return (now - datetime.fromisoformat(v.replace("Z", "+00:00"))).total_seconds() / 3600
+              except Exception:
+                  return None
+          loop = age("reports/loop_status.json", "last_success_at")
+          ingest = age("data/station_hourly_history_cursor.json", "updated_at")
+          problems = []
+          if loop is None or loop > 30:
+              problems.append(f"The self-training loop has not had a healthy run for {'a long time' if loop is None else f'{loop:.0f} hours'}.")
+          if ingest is None or ingest > 36:
+              problems.append(f"Sensor ingestion has not updated for {'a long time' if ingest is None else f'{ingest:.0f} hours'}.")
+          print("\n".join(problems))
+          PY
+          gh label create self-training-loop --color D93F0B --description "Self-training loop needs attention" 2>/dev/null || true
+          n=$(gh issue list --label self-training-loop --state open --json number -q '.[0].number')
+          if [ -s watch.txt ]; then
+            { echo "Watchdog found:"; echo; sed 's/^/- /' watch.txt; echo; echo "A loop run was triggered. This issue closes itself when things are healthy again."; } > body.md
+            if [ -n "$n" ]; then gh issue edit "$n" --body-file body.md; else gh issue create --title "Self-training loop is stale" --label self-training-loop --body-file body.md; fi
+            gh workflow run self-training-loop.yml --ref main || true
+          else
+            echo "Loop and ingestion are fresh."
+          fi

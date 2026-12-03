@@ -4090,6 +4090,18 @@ if page == "Latest Air":
                 "- **Current reading**: today's value from live station data.\n"
                 "Nothing here is an official CPCB forecast."
             )
+        try:
+            import json as _lj
+            _loop = _lj.loads((Path(__file__).parent / "reports" / "loop_status.json").read_text(encoding="utf-8"))
+            _ok = (_loop.get("last_success_at") or "")[:10] or "not yet"
+            _bad = _loop.get("failed_steps") or []
+            st.caption(
+                "Self-training loop: models retrain automatically as new station data arrives and publish only "
+                f"if they beat the baselines on held-out tests. Last fully healthy run: {_ok}"
+                + (f" · needs attention: {', '.join(_bad)}" if _bad else "") + "."
+            )
+        except Exception:
+            pass
     else:
         st.info(
             "The monthly model is collecting station-hour history and validating "

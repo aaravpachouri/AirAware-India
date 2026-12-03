@@ -19,3 +19,4 @@ src/map_openaq_sensors.py
 src/test_openaq.py
 
 models/*.joblib
+data/weather_forecast_history.json.gz

@@ -118,6 +118,12 @@ The Latest Air page includes an optional **Research check: time-averaged AQI dat
 
 OpenAQ-derived values and this validation panel are **not official CPCB data**. They are a research estimate based on provider-supplied sensor measurements and supported unit conversions. See [OpenAQ measurement aggregation documentation](https://docs.openaq.org/resources/measurements) and the [CPCB AQI calculation guidance](https://airquality.cpcb.gov.in/ccr_docs/How_AQI_Calculated.pdf). Forecast accuracy at live stations remains unverified until predictions are recorded and compared with later observations from those same stations.
 
+## Self-training loop
+
+![self-training loop](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Faaravpachouri%2FAirAware-India%2Fmain%2Freports%2Floop_badge.json)
+
+New station data arrives twice a day, then every model retrains, each gated against baselines on chronological and unseen-station holdouts, and only passing models publish. Failures open a GitHub issue. Details in [docs/SELF_TRAINING.md](docs/SELF_TRAINING.md).
+
 ## Prospective station validation
 
 The repository now includes a scheduled, public evidence collector for the live forecast. It records 24-hour predictions and later pairs them with fresh OpenAQ-derived observations from the exact same station ID. Collection requires an OpenAQ API key configured as a GitHub Actions secret; see the [prospective validation protocol](docs/PROSPECTIVE_VALIDATION.md).
