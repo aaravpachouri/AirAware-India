@@ -32,12 +32,14 @@ jobs:
         run: |
           set -euo pipefail
           python src/station_modelled.py --fetch | tee modelled-result.json
+      - name: Log and score live forecasts
+        run: python src/forecast_accuracy.py
       - name: Commit history, report and model
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/open_meteo_station_history.json.gz reports/station_modelled_validation.json
+          git add data/open_meteo_station_history.json.gz reports/station_modelled_validation.json data/forecast_accuracy_ledger.jsonl reports/forecast_accuracy.json
           if [ -f models/airaware_station_modelled.json ]; then
             git add models/airaware_station_modelled.json
           else
@@ -48,4 +50,9 @@ jobs:
             exit 0
           fi
           git commit -m "Refresh modelled-input station model"
-          git push origin HEAD:main
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then exit 0; fi
+            git pull --rebase -X theirs origin main || git rebase --abort
+            sleep $((attempt * 5))
+          done
+          exit 1

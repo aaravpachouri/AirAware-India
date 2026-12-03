@@ -3952,6 +3952,20 @@ if page == "Latest Air":
                 + ". Required: at least 3 eligible pollutants including PM2.5 or PM10."
             )
 
+    if station_forecast.get("available"):
+        if station_forecast.get("modelled_input"):
+            _method = "Method: experimental ML from modelled air-quality input"
+            _conf = (station_forecast.get("confidence") or {})
+            _level = _conf.get("level", "unknown")
+        elif station_forecast.get("thin_input"):
+            _method, _level = "Method: experimental ML from thin sensor input", "lower"
+        elif station_forecast.get("experimental"):
+            _method, _level = "Method: experimental ML from station sensor history", "standard"
+        else:
+            _method, _level = "Method: station ML (passed its validation bar)", "standard"
+        _label = {"standard": "Confidence: standard (still experimental)",
+                  "lower": "Confidence: LOWER in this region"}.get(_level, "Confidence: not rated")
+        st.caption(f"{_method} · {_label}" + (f" · {_conf.get('note')}" if station_forecast.get("modelled_input") and _conf.get("note") else ""))
     if station_forecast.get("available") and station_forecast.get("modelled_input"):
         st.warning(
             "This station has no usable hourly sensor feed, so tomorrow's value is an experimental ML "
@@ -5035,6 +5049,24 @@ elif page == "Model Performance":
         unsafe_allow_html=True,
 
     )
+
+    import json as _json
+    try:
+        _acc = _json.loads((Path(__file__).parent / "reports" / "forecast_accuracy.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        _acc = None
+    if _acc is not None:
+        st.subheader("Live accuracy scoreboard (experimental)")
+        if _acc.get("scored"):
+            c1, c2, c3, c4 = st.columns(4)
+            c1.metric("Forecasts scored", _acc["scored"])
+            c2.metric("Model error (MAE)", _acc["model_mae"])
+            c3.metric("Persistence error (MAE)", _acc["persistence_mae"])
+            c4.metric("Model closer than persistence", f"{_acc['model_beats_persistence_pct']}%")
+            st.caption(f"{_acc['stations_scored']} stations, targets {_acc['first_target'][:10]} to {_acc['last_target'][:10]}. " + _acc["note"])
+        else:
+            st.info(f"{_acc['logged_total']} live forecasts logged, {_acc['pending']} waiting for their target hour "
+                    "to appear in sensor data. Scores appear here once they do. " + _acc["note"])
 
     st.markdown(
 

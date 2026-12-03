@@ -104,7 +104,12 @@ jobs:
             exit 0
           fi
           git commit -m "Record prospective station forecast validation"
-          git push origin HEAD:main
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then exit 0; fi
+            git pull --rebase -X theirs origin main || git rebase --abort
+            sleep $((attempt * 5))
+          done
+          exit 1
       - name: Preserve per-run prospective metrics
         if: always()
         uses: actions/upload-artifact@v4
