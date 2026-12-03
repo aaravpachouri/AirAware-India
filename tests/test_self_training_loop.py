@@ -132,3 +132,16 @@ def test_live_weather_row_uses_the_block_ending_at_issue_time():
     assert row is not None and row["w_u"] == 1.0
     # an issue time whose target day is beyond the forecast has no row, rather than a guess
     assert wi.live_weather_row(cols, t0, 4, pd.Timestamp("2026-12-05T12:00:00Z")) is None
+
+
+def test_network_error_keeps_progress_and_is_not_a_failure(tmp_path):
+    import requests
+    om = tmp_path / "om.json.gz"
+    with gzip.open(om, "wt") as f:
+        json.dump({"time": ["2026-12-01T00:00"], "stations": {"1": {"lat": 28.5, "lon": 77.0}}}, f)
+
+    def boom(url, params):
+        raise requests.ReadTimeout("slow")
+
+    res = wi.update_store(tmp_path / "w.json.gz", today=date(2026, 12, 6), om_path=om, pause=0, fetch=boom)
+    assert res["interrupted"] is True and res["coverage"] == 0.0
