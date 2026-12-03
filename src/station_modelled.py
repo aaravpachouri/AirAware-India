@@ -106,6 +106,18 @@ def features_at(M: np.ndarray, t: int, issued: pd.Timestamp, lat: float, lon: fl
     return f
 
 
+def region_confidence(lat: float, lon: float, report: dict) -> dict:
+    """Confidence for a location from the nearest region's within-region test (not a guarantee)."""
+    regions = report.get("within_region") or []
+    if not regions:
+        return {"level": "unknown", "note": "No regional test is available."}
+    near = min(regions, key=lambda r: (r["mean_lat"] - lat) ** 2 + (r["mean_lon"] - lon) ** 2)
+    level = near.get("confidence", "unknown")
+    note = (f"Nearest tested region ({near['mean_lat']:.1f}N, {near['mean_lon']:.1f}E, {near['stations']} stations): "
+            f"{near['improvement_pct']:+.1f}% vs the best baseline on held-out stations")
+    return {"level": level, "note": note, "region_improvement_pct": near["improvement_pct"]}
+
+
 def portable_predict(artifact: dict, features: dict) -> float:
     from station_experimental import portable_delta
     values = [float(features[n]) for n in artifact["features"]]
@@ -163,6 +175,7 @@ def predict_modelled_forecast(lat: float, lon: float, *, issued_at: datetime | N
             "issued_at": anchor.isoformat().replace("+00:00", "Z"),
             "target_at": (anchor + timedelta(hours=24)).isoformat().replace("+00:00", "Z"),
             "basis": "Open-Meteo CAMS modelled air quality at the station location, calibrated to sensor AQI",
+            "confidence": region_confidence(float(lat), float(lon), report),
             "validation": report.get("note", "")}
 
 
@@ -183,43 +196,60 @@ def _station_coords(history_path: Path = DEFAULT_HISTORY) -> dict[int, tuple[flo
 def update_open_meteo_history(path: Path = OM_HISTORY_PATH, history_path: Path = DEFAULT_HISTORY,
                               *, start: str = "2026-10-01", batch: int = 10,
                               max_seconds: float = 900) -> dict:
-    """Fetch/extend the free Open-Meteo hourly history for every station in the sensor history."""
+    """Fetch/extend the free Open-Meteo hourly history for every station in the sensor history.
+
+    Each batch starts two days before its stations' last stored hour, so a batch that failed on an
+    earlier run is caught up next time. Network errors skip the batch instead of aborting the run.
+    """
     import requests
     coords = _station_coords(history_path)
     store = {"time": [], "stations": {}}
     if Path(path).exists():
         store = json.loads(gzip.open(path, "rt", encoding="utf-8").read())
-    have = {t: i for i, t in enumerate(store["time"])}
-    start_date = start
-    if store["time"]:
-        last = pd.Timestamp(store["time"][-1]) - pd.Timedelta(days=3)
-        start_date = max(start, last.strftime("%Y-%m-%d"))
     end_date = (datetime.now(timezone.utc) - timedelta(hours=6)).strftime("%Y-%m-%d")
+
+    def last_valid(sid: int) -> str:
+        row = store["stations"].get(str(sid))
+        if not row or not store["time"]:
+            return start
+        arr = row.get(OM_KEYS["pm25"], [])
+        for i in range(len(arr) - 1, -1, -1):
+            if arr[i] is not None:
+                return max(start, (pd.Timestamp(store["time"][i]) - pd.Timedelta(days=2)).strftime("%Y-%m-%d"))
+        return start
+
     ids = sorted(coords)
     t0 = time.time()
     new: dict[int, dict] = {}
+    failed = 0
+    session = requests.Session()
     for i in range(0, len(ids), batch):
         if time.time() - t0 > max_seconds:
             break
         b = ids[i:i + batch]
         params = {"latitude": ",".join(str(coords[s][0]) for s in b),
                   "longitude": ",".join(str(coords[s][1]) for s in b),
-                  "hourly": OM_HOURLY, "start_date": start_date, "end_date": end_date,
-                  "timezone": "UTC"}
-        for attempt in range(5):
-            r = requests.get(OM_URL, params=params, timeout=60)
-            if r.status_code == 200:
-                break
-            time.sleep(15 * (attempt + 1))
-        else:
+                  "hourly": OM_HOURLY, "start_date": min(last_valid(s) for s in b),
+                  "end_date": end_date, "timezone": "UTC"}
+        data = None
+        for attempt in range(4):
+            try:
+                r = session.get(OM_URL, params=params, timeout=90)
+                if r.status_code == 200:
+                    data = r.json()
+                    break
+            except (requests.RequestException, ValueError):
+                pass
+            time.sleep(10 * (attempt + 1))
+        if data is None:
+            failed += 1
             continue
-        data = r.json()
         data = data if isinstance(data, list) else [data]
         for s, item in zip(b, data):
             new[s] = item["hourly"]
         time.sleep(1.2)
     if not new:
-        return {"updated": 0}
+        return {"updated": 0, "failed_batches": failed}
     times = sorted(set(store["time"]) | {t for h in new.values() for t in h["time"]})
     idx = {t: i for i, t in enumerate(times)}
     stations = {}
@@ -242,7 +272,7 @@ def update_open_meteo_history(path: Path = OM_HISTORY_PATH, history_path: Path =
     with gzip.open(tmp, "wt", encoding="utf-8") as handle:
         json.dump(store, handle, separators=(",", ":"))
     tmp.replace(path)  # atomic: an interrupted run never leaves a truncated history
-    return {"updated": len(new), "hours": len(times), "end": times[-1]}
+    return {"updated": len(new), "failed_batches": failed, "hours": len(times), "end": times[-1]}
 
 
 def _om_matrix(store: dict, sids: list[int], t0: pd.Timestamp, n_hours: int) -> np.ndarray:
@@ -342,6 +372,24 @@ def train_modelled(history_path: Path = DEFAULT_HISTORY, om_path: Path = OM_HIST
                         "stations": sc["stations"], "model_mae": sc["model_mae"],
                         "best_baseline_mae": sc["best_baseline_mae"],
                         "improvement_pct": sc["improvement_over_best_baseline_pct"]})
+    # Within-region test: hold out ~20% of each region's own stations (the region stays in training).
+    rng = np.random.RandomState(0)
+    within = []
+    for c in range(8):
+        ids_c = sorted(uniq.loc[uniq["cluster"] == c, "station_id"])
+        held_c = set(rng.choice(ids_c, max(2, len(ids_c) // 5), replace=False))
+        tr = frame[~frame["station_id"].isin(held_c) & (frame["issued_at"] < cutoff)]
+        te = daily(frame[frame["station_id"].isin(held_c) & (frame["issued_at"] >= split)])
+        if len(te) < 20:
+            continue
+        _, sc = fit_eval(tr, te)
+        within.append({"cluster": c, "mean_lat": round(float(uniq[uniq.cluster == c].lat.mean()), 2),
+                       "mean_lon": round(float(uniq[uniq.cluster == c].lon.mean()), 2),
+                       "stations": len(ids_c), "test_samples": sc["samples"],
+                       "model_mae": sc["model_mae"], "best_baseline_mae": sc["best_baseline_mae"],
+                       "improvement_pct": sc["improvement_over_best_baseline_pct"],
+                       "confidence": "standard" if sc["improvement_over_best_baseline_pct"] >= 5 else "lower"})
+    results["within_region"] = within
     results["leave_one_region_out"] = {"regions": regions,
                                       "regions_beating_baseline": sum(r["improvement_pct"] > 0 for r in regions),
                                       "regions_tested": len(regions)}

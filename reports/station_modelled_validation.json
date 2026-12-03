@@ -134,5 +134,84 @@
     "three_day_mean_mae": 62.532
   },
   "temporal_split_utc": "2026-11-21T07:00:00+00:00",
-  "training_rows": 288817
+  "training_rows": 288817,
+  "within_region": [
+    {
+      "best_baseline_mae": 74.564,
+      "cluster": 0,
+      "confidence": "standard",
+      "improvement_pct": 5.305,
+      "mean_lat": 28.66,
+      "mean_lon": 77.03,
+      "model_mae": 70.608,
+      "stations": 142,
+      "test_samples": 166
+    },
+    {
+      "best_baseline_mae": 15.77,
+      "cluster": 1,
+      "confidence": "lower",
+      "improvement_pct": -99.768,
+      "mean_lat": 17.61,
+      "mean_lon": 78.06,
+      "model_mae": 31.504,
+      "stations": 39,
+      "test_samples": 29
+    },
+    {
+      "best_baseline_mae": 50.134,
+      "cluster": 2,
+      "confidence": "standard",
+      "improvement_pct": 22.202,
+      "mean_lat": 23.84,
+      "mean_lon": 86.05,
+      "model_mae": 39.003,
+      "stations": 73,
+      "test_samples": 61
+    },
+    {
+      "best_baseline_mae": 51.538,
+      "cluster": 3,
+      "confidence": "lower",
+      "improvement_pct": -8.964,
+      "mean_lat": 24.27,
+      "mean_lon": 74.2,
+      "model_mae": 56.158,
+      "stations": 50,
+      "test_samples": 62
+    },
+    {
+      "best_baseline_mae": 30.976,
+      "cluster": 5,
+      "confidence": "standard",
+      "improvement_pct": 17.598,
+      "mean_lat": 12.67,
+      "mean_lon": 77.65,
+      "model_mae": 25.525,
+      "stations": 45,
+      "test_samples": 38
+    },
+    {
+      "best_baseline_mae": 50.827,
+      "cluster": 6,
+      "confidence": "standard",
+      "improvement_pct": 7.572,
+      "mean_lat": 23.99,
+      "mean_lon": 81.02,
+      "model_mae": 46.979,
+      "stations": 43,
+      "test_samples": 51
+    },
+    {
+      "best_baseline_mae": 50.997,
+      "cluster": 7,
+      "confidence": "standard",
+      "improvement_pct": 12.615,
+      "mean_lat": 19.12,
+      "mean_lon": 73.45,
+      "model_mae": 44.564,
+      "stations": 67,
+      "test_samples": 57
+    }
+  ]
 }
