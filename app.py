@@ -1161,6 +1161,14 @@ body::before {
 
 @st.cache_data
 
+
+def _estimate_chip(chip: str, details: str) -> None:
+    """Short honest label, with the full caveat one click away."""
+    st.markdown(f"**`{chip}`**")
+    with st.expander("How reliable is this?"):
+        st.write(details)
+
+
 def load_historical_data():
 
     path = BASE_DIR / "data" / "ml_data.csv"
@@ -3968,8 +3976,7 @@ if page == "Latest Air":
                   "lower": f"Confidence: LOWER ({_lower_why})"}.get(_level, "Confidence: not rated")
         st.caption(f"{_method} · {_label}" + (f" · {_conf.get('note')}" if station_forecast.get("modelled_input") and _conf.get("note") else ""))
     if station_forecast.get("available") and station_forecast.get("modelled_input"):
-        st.warning(
-            "This station has no usable hourly sensor feed, so tomorrow's value is an experimental ML "
+        _estimate_chip('ML estimate · modelled input', "This station has no usable hourly sensor feed, so tomorrow's value is an experimental ML "
             "estimate built from free modelled air-quality data (Open-Meteo / CAMS) at the station's "
             "location, calibrated against sensor AQI from other stations. It beat the baselines on later dates "
             "and on unseen stations, but on only about nine test days, and in a leave-one-region-out test it "
@@ -3980,8 +3987,7 @@ if page == "Latest Air":
             f"Modelled-input AQI now: {station_forecast.get('current_aqi')} (model grid, not this station's sensor)"
         )
     elif station_forecast.get("available") and station_forecast.get("thin_input"):
-        st.warning(
-            "Tomorrow's value is an experimental station ML estimate from THIN input: this station "
+        _estimate_chip('ML estimate · thin input', "Tomorrow's value is an experimental station ML estimate from THIN input: this station "
 "has fewer hourly readings or pollutants than the normal rule (at least 8 hours in the "
             "last 24 for PM2.5 or PM10, instead of 16 hours for 3+ pollutants), so the input AQI may be "
             "based on a single pollutant and can understate the full index. On held-out tests with thin "
@@ -3994,8 +4000,7 @@ if page == "Latest Air":
             f"Station data age: {station_forecast.get('data_age_hours')} hours"
         )
     elif station_forecast.get("available") and station_forecast.get("experimental"):
-        st.warning(
-            "Tomorrow's value is an experimental station ML estimate. It beat the best baseline "
+        _estimate_chip('ML estimate', "Tomorrow's value is an experimental station ML estimate. It beat the best baseline "
             "(persistence or the 3-day mean) on both held-out tests, but by only about 2-3%, "
             "below this project's 5% validation bar, on roughly nine test days. "
             "Treat it as a small-edge research estimate, not a validated or official CPCB forecast."
@@ -4039,9 +4044,9 @@ if page == "Latest Air":
 
     st.markdown("### Rolling 30-day AQI outlook")
     st.caption(
-        "Shows today plus the next 30 days. Validated horizons use the direct station ML model; "
-        "when its validation gate is closed, the table shows a recent-trend reference, not a validated forecast. "
-        "Baseline values are not ML forecasts and have no calibrated P90 band."
+        "Today plus the next 30 days, always a best guess from the data available. "
+        "ML estimate = station model that beat simple baselines in testing. "
+        "Research estimate = recent trend, fading toward the typical level (not ML, no error band)."
     )
     if monthly_outlook.get("available"):
         monthly_rows = []
@@ -4051,30 +4056,40 @@ if page == "Latest Air":
                 f"{day.get('lower_90')}–{day.get('upper_90')}"
                 if day.get("lower_90") is not None else "—"
             )
-            status = (
-                "Current station estimate" if day.get("status") == "current_estimate"
-                else "Validated forecast" if day.get("status") == "validated_forecast"
-                else "Experimental ML forecast · small edge, ~9 test days" if day.get("status") == "experimental_forecast"
-                else "Snapshot carry-forward · not a forecast" if day.get("status") == "snapshot_reference"
-                else "Recent-trend reference · unvalidated" if day.get("status") == "trend_reference"
-                else "Persistence baseline · ML not validated" if day.get("status") == "baseline_forecast"
-                else "ML horizon not validated" if day.get("status") == "unvalidated"
-                else "Unavailable"
-            )
+            status = {
+                "current_estimate": "Current reading",
+                "snapshot_estimate": "Current reading",
+                "validated_forecast": "Validated ML",
+                "experimental_forecast": "ML estimate",
+                "trend_reference": "Research estimate",
+                "snapshot_reference": "Research estimate",
+                "baseline_forecast": "Research estimate",
+                "insufficient_trend": "Research estimate",
+            }.get(day.get("status"), "No data")
             monthly_rows.append({
                 "Date": day.get("date"),
                 "AQI": "—" if value is None else round(float(value)),
                 "P90 historical error band": band,
                 "Category": day.get("category", "—"),
-                "Status": status,
+                "Estimate type": status,
             })
         st.dataframe(monthly_rows, hide_index=True, use_container_width=True)
         st.caption(
             f"Validated horizons: {monthly_outlook.get('validated_horizons_days', [])} · "
             f"Experimental ML horizons: {monthly_outlook.get('experimental_horizons_days', [])} · "
             f"Station data age: {monthly_outlook.get('data_age_hours')} hours · "
-            "OpenAQ-derived research estimates, not official CPCB forecasts. Trend references are unvalidated benchmarks; only validated status rows are ML."
+            "OpenAQ-derived estimates, not official CPCB forecasts."
         )
+        with st.expander("What do the estimate types mean?"):
+            st.markdown(
+                "- **ML estimate**: a station model that beat the best simple baseline on held-out dates and "
+                "unseen stations, but by under the project's 5% bar and on only about nine test days. Shown with its P90 error band.\n"
+                "- **Validated ML**: passed the 5% bar on both held-out tests.\n"
+                "- **Research estimate**: recent station trend fading toward the month's typical AQI. "
+                "It is not a machine-learning forecast and carries no error band; it has not been validated.\n"
+                "- **Current reading**: today's value from live station data.\n"
+                "Nothing here is an official CPCB forecast."
+            )
     else:
         st.info(
             "The monthly model is collecting station-hour history and validating "
