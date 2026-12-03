@@ -1,36 +1,40 @@
 {
   "failed_steps": [],
-  "generated_at": "2026-12-03T14:05:48Z",
-  "last_run_at": "2026-12-03T14:05:48Z",
-  "last_success_at": "2026-12-03T14:05:48Z",
+  "generated_at": "2026-12-03T16:40:18Z",
+  "last_run_at": "2026-12-03T16:40:18Z",
+  "last_success_at": "2026-12-03T16:40:18Z",
   "models": {
     "multiday": {
       "2": {
         "first_published": "2026-12-03T13:53:23Z",
-        "last_passed": "2026-12-03T14:05:48Z"
+        "last_passed": "2026-12-03T16:40:18Z"
+      },
+      "3": {
+        "first_published": "2026-12-03T16:40:18Z",
+        "last_passed": "2026-12-03T16:40:18Z"
       }
     }
   },
   "overall": "healthy",
   "policy": "Models publish only when they beat the baselines on the chronological and unseen-station holdouts; a previously published horizon that stops passing is kept for 7 days, then retired. Research estimates, not official CPCB forecasts.",
-  "run_url": "https://github.com/aaravpachouri/AirAware-India/actions/runs/47122698246",
+  "run_url": "https://github.com/aaravpachouri/AirAware-India/actions/runs/47153225778",
   "schema_version": 1,
   "steps": {
     "ingestion_health": {
-      "finished_at": "2026-12-03T14:30:07Z",
-      "last_ok_at": "2026-12-03T14:30:07Z",
+      "finished_at": "2026-12-03T17:19:05Z",
+      "last_ok_at": "2026-12-03T17:19:05Z",
       "seconds": 0.0,
-      "sensor_ingest_age_hours": 6.0,
+      "sensor_ingest_age_hours": 0.0,
       "status": "ok"
     },
     "live_ledger": {
-      "finished_at": "2026-12-03T14:08:01Z",
+      "finished_at": "2026-12-03T16:42:54Z",
       "improvement_vs_persistence_pct": null,
-      "last_ok_at": "2026-12-03T14:08:01Z",
+      "last_ok_at": "2026-12-03T16:42:54Z",
       "logged": 0,
       "pending": 482,
       "scored": 0,
-      "seconds": 12.3,
+      "seconds": 16.5,
       "status": "ok"
     },
     "modelled_inputs": {
@@ -40,55 +44,56 @@
         "hours": 1536,
         "updated": 482
       },
-      "finished_at": "2026-12-03T14:07:48Z",
+      "finished_at": "2026-12-03T16:42:38Z",
       "gate": {
         "forecast_enabled": true,
-        "stations": 25.324,
+        "stations": 22.267,
         "status": "experimental_modelled_input",
-        "temporal": 20.885
+        "temporal": 21.192
       },
-      "last_ok_at": "2026-12-03T14:07:48Z",
-      "seconds": 119.9,
+      "last_ok_at": "2026-12-03T16:42:38Z",
+      "seconds": 140.3,
       "status": "ok"
     },
     "station_multiday": {
-      "finished_at": "2026-12-03T14:08:24Z",
+      "finished_at": "2026-12-03T16:43:30Z",
       "horizons": {
         "2": {
-          "station_pct": 3.12,
+          "station_pct": 4.417,
           "status": "experimental_small_edge",
-          "temporal_pct": 4.692
+          "temporal_pct": 4.95
         },
         "3": {
-          "station_pct": -2.486,
-          "status": "baseline_not_beaten",
-          "temporal_pct": 3.819
+          "station_pct": 0.972,
+          "status": "experimental_small_edge",
+          "temporal_pct": 4.396
         }
       },
-      "last_ok_at": "2026-12-03T14:08:24Z",
+      "last_ok_at": "2026-12-03T16:43:30Z",
       "published": [
-        2
+        2,
+        3
       ],
       "retained": [],
       "retired": [],
-      "seconds": 23.8,
+      "seconds": 35.4,
       "status": "ok"
     },
     "weather_inputs": {
       "cell_days_fetched": 6200,
       "cells_total": 223,
       "cells_updated": 100,
-      "coverage": 0.4933,
+      "coverage": 0.9417,
       "end_day": "2026-12-01",
-      "finished_at": "2026-12-03T14:30:07Z",
-      "last_ok_at": "2026-12-03T14:30:07Z",
+      "finished_at": "2026-12-03T17:19:05Z",
+      "last_ok_at": "2026-12-03T17:19:05Z",
       "rate_limited": false,
-      "seconds": 1302.2,
+      "seconds": 2134.8,
       "status": "partial"
     },
     "weather_multiday": {
-      "coverage": 0.4933,
-      "finished_at": "2026-12-03T14:30:07Z",
+      "coverage": 0.9417,
+      "finished_at": "2026-12-03T17:19:05Z",
       "last_ok_at": null,
       "needs": 0.95,
       "reason": "weather cache still filling",
@@ -96,5 +101,5 @@
       "status": "skipped"
     }
   },
-  "weather_coverage": 0.4933
+  "weather_coverage": 0.9417
 }
