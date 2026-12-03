@@ -49,7 +49,13 @@ def _col(var: str, lead: int) -> str:
 
 def _get(url: str, params: dict, tries: int = 5) -> object:
     for i in range(tries):
-        r = requests.get(url, params=params, timeout=60)
+        try:
+            r = requests.get(url, params=params, timeout=180)
+        except requests.RequestException:
+            if i == tries - 1:
+                raise
+            time.sleep(5 * 2 ** i)
+            continue
         if r.status_code == 200:
             return r.json()
         if r.status_code == 429 and "Minutely" in r.text:
@@ -292,6 +298,10 @@ def update_store(path: Path = WEATHER_PATH, *, today: date | None = None, cell_d
     except RateLimited as exc:
         result["rate_limited"] = True
         result["note"] = str(exc)[:120]
+    except (requests.RequestException, RuntimeError) as exc:
+        # A flaky free API is not a loop failure: keep progress, resume on the next trigger.
+        result["interrupted"] = True
+        result["note"] = f"{type(exc).__name__}: {exc}"[:160]
     store["end"] = end_day.isoformat()
     save_store(store, path)
     result["coverage"] = round(coverage(store, cells, end_day.isoformat()), 4)
