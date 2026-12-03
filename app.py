@@ -3963,8 +3963,9 @@ if page == "Latest Air":
             _method, _level = "Method: experimental ML from station sensor history", "standard"
         else:
             _method, _level = "Method: station ML (passed its validation bar)", "standard"
+        _lower_why = "thin sensor input" if station_forecast.get("thin_input") and not station_forecast.get("modelled_input") else "this region"
         _label = {"standard": "Confidence: standard (still experimental)",
-                  "lower": "Confidence: LOWER in this region"}.get(_level, "Confidence: not rated")
+                  "lower": f"Confidence: LOWER ({_lower_why})"}.get(_level, "Confidence: not rated")
         st.caption(f"{_method} · {_label}" + (f" · {_conf.get('note')}" if station_forecast.get("modelled_input") and _conf.get("note") else ""))
     if station_forecast.get("available") and station_forecast.get("modelled_input"):
         st.warning(
