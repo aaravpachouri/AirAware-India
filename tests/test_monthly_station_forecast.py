@@ -268,10 +268,13 @@ def test_rolling_outlook_uses_fresh_snapshot_as_reference_when_hourly_coverage_f
     assert result["data_age_hours"] == pytest.approx(1.25)
     assert result["days"][0]["aqi"] == 140
     assert result["days"][0]["status"] == "snapshot_estimate"
-    # A lone snapshot must not be copied into every future day.
-    assert result["days"][1]["aqi"] is None
-    assert result["days"][1]["status"] == "insufficient_trend"
+    # A lone snapshot is not copied flat into every day: it relaxes toward the month's typical AQI,
+    # is shown as a research estimate (trend_reference) and never gets a confidence band.
+    assert result["days"][1]["aqi"] is not None
+    assert result["days"][1]["status"] == "trend_reference"
+    assert result["days"][1]["baseline"] == "snapshot_climatology"
     assert result["days"][1]["lower_90"] is None
+    assert result["days"][1]["aqi"] != result["days"][30]["aqi"]
     assert result["days"][-1]["horizon_days"] == 30
 
 

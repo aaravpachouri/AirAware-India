@@ -286,6 +286,23 @@ def _category(value):
             "Very Poor" if value <= 400 else "Severe")
 
 
+_CLIMATE = {}
+
+
+def _climatology_blend(current_value, month, horizon_days):
+    """Fade today's level toward the typical national AQI for that month (2015-2020 CPCB city data)."""
+    if not _CLIMATE:
+        try:
+            frame = pd.read_csv(ROOT/"data"/"cleaned_city_day.csv", usecols=["Date", "AQI"]).dropna()
+            frame["m"] = pd.to_datetime(frame["Date"], errors="coerce").dt.month
+            _CLIMATE.update({int(k): float(v) for k, v in frame.groupby("m")["AQI"].mean().items()})
+        except Exception:
+            _CLIMATE[0] = float(current_value)
+    typical = _CLIMATE.get(int(month), _CLIMATE.get(0, float(current_value)))
+    w = math.exp(-max(1, int(horizon_days))/5.0)
+    return max(0.0, min(500.0, w*float(current_value) + (1-w)*typical))
+
+
 def _trend_reference(current_value, daily_history, horizon_days):
     """Conservative, explicitly unvalidated trend benchmark; never recursive ML."""
     points = [(float(day), float(value)) for day, value in daily_history
@@ -453,17 +470,16 @@ def predict_remaining_month(station_id: int, *, issued_at=None,
                 "reason": gate.get("status", "ML horizon not validated"),
             })
         elif snapshot_value is not None:
-            # Do not fill every future date with today's snapshot. That visual
-            # repetition is not a forecast and falsely suggests a flat outlook.
+            # Too little station history for a trend. Still show a best guess:
+            # today's snapshot level relaxing toward the month's typical AQI from
+            # the repo's 2015-2020 CPCB city data. Research estimate, no band.
+            reference = _climatology_blend(current_value, cursor.month, horizon)
             days.append({
                 "date": cursor.isoformat(), "horizon_days": horizon,
-                "aqi": None, "lower_90": None, "upper_90": None,
-                "status": "insufficient_trend", "baseline": None,
-                "category": "Unavailable",
-                "reason": (
-                    "A fresh snapshot is available, but station history is too "
-                    "sparse to estimate day-to-day movement. No forecast shown."
-                ),
+                "aqi": round(reference, 1), "lower_90": None, "upper_90": None,
+                "status": "trend_reference", "baseline": "snapshot_climatology",
+                "category": _category(reference),
+                "reason": "Short station history: today's level relaxing toward the month's typical AQI.",
             })
         else:
             reason = (
