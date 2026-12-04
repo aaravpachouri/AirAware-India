@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: prospective-station-validation
@@ -36,6 +37,26 @@ jobs:
         run: |
           if [ -z "$OPENAQ_API_KEY" ]; then
             echo "::error::Add OPENAQ_API_KEY under Repository Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+      - name: Check the OpenAQ key and open an issue if it is rejected
+        env:
+          OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "X-API-Key: ${OPENAQ_API_KEY}" "https://api.openaq.org/v3/locations?limit=1")
+          echo "OpenAQ key check returned HTTP ${code}"
+          if [ "$code" = "401" ] || [ "$code" = "403" ]; then
+            gh label create openaq-key --color D93F0B --description "OpenAQ API key rejected" 2>/dev/null || true
+            body="OpenAQ returned HTTP ${code} for the OPENAQ_API_KEY repository secret in run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. Create or regenerate a key at explore.openaq.org/account, then update the OPENAQ_API_KEY Actions secret and the Streamlit app secret."
+            existing=$(gh issue list --label openaq-key --state open --json number --jq '.[0].number // empty')
+            if [ -n "$existing" ]; then
+              gh issue comment "$existing" --body "$body"
+            else
+              gh issue create --label openaq-key --title "OpenAQ API key rejected (OPENAQ_API_KEY)" --body "$body"
+            fi
+            echo "::error::OpenAQ rejected OPENAQ_API_KEY (HTTP ${code}); stopping before the collection step."
             exit 1
           fi
       - name: Restore compressed station-hour history
