@@ -141,6 +141,17 @@ if API_KEY:
 
 
 
+_AUTH_BLOCK_SECONDS = 3600
+_auth_blocked_until = 0.0
+
+
+def auth_blocked() -> bool:
+    """True while OpenAQ has recently rejected the key (401/403)."""
+    import time as _t
+
+    return _t.time() < _auth_blocked_until
+
+
 def _get(
 
     endpoint: str,
@@ -150,6 +161,14 @@ def _get(
 ) -> dict:
 
 
+
+    global _auth_blocked_until
+    if auth_blocked():
+        raise RuntimeError(
+            "OpenAQ rejected the API key (401 Unauthorized). "
+            "Check that OPENAQ_API_KEY is valid and stored correctly. "
+            "Requests are paused for a while to avoid hammering OpenAQ."
+        )
 
     if not API_KEY:
         raise RuntimeError(
@@ -163,6 +182,11 @@ def _get(
         params=params,
         timeout=20,
     )
+
+    if response.status_code in (401, 403):
+        import time as _t
+
+        _auth_blocked_until = _t.time() + _AUTH_BLOCK_SECONDS
 
     if response.status_code == 401:
         raise RuntimeError(

@@ -1211,20 +1211,24 @@ def load_live_model():
 
 def load_locations():
 
-    return _stored("locs", "all", 600, get_available_locations)
+    return _stored("locs", "all", 3600, get_available_locations)
 
 
-def _prefetch_popular_stations(count=6, refresh_seconds=1800):
+def _prefetch_popular_stations(count=3, refresh_seconds=3600):
     """Keep the first stations in the selector warm so their views skip OpenAQ waits."""
     from hourly_compat import fetch_hourly_station_data
+    from live_air import auth_blocked
     while True:
+        if auth_blocked():
+            _time.sleep(refresh_seconds)
+            continue
         try:
-            locations = _stored("locs", "all", 600, get_available_locations)[:count]
+            locations = _stored("locs", "all", 3600, get_available_locations)[:count]
             for loc in locations:
                 sid = int(loc["id"])
                 try:
                     _stored("air", sid, 900, lambda: get_live_air_quality(sid, loc))
-                    _stored("hourly", sid, 3600, lambda: fetch_hourly_station_data(
+                    _stored("hourly", sid, 10800, lambda: fetch_hourly_station_data(
                         get_cpcb_averaged_air_quality, sid, history_days=30))
                 except Exception:
                     continue
@@ -1296,7 +1300,7 @@ def load_hourly_aqi(location_id):
     # Streamlit workers may temporarily have an older live_air.py without the
     # history_days keyword; retry that older signature for the rolling 24-hour
     # AQI rather than failing the entire live-monitoring panel.
-    coverage = _stored("hourly", int(location_id), 3600, lambda: fetch_hourly_station_data(
+    coverage = _stored("hourly", int(location_id), 10800, lambda: fetch_hourly_station_data(
         get_cpcb_averaged_air_quality,
         location_id,
         history_days=30,
