@@ -6,58 +6,58 @@
   "gate": "beats best baseline (persistence, 3-day mean) on both holdouts",
   "horizons": {
     "2": {
-      "absolute_error_p90": 76.81,
+      "absolute_error_p90": 81.13,
       "anchor": "aqi_3day_mean",
       "forecast_enabled": true,
       "horizon_days": 2,
       "purge_hours": 72,
       "station_holdout": {
-        "best_baseline_mae": 31.086,
-        "improvement_over_best_baseline_pct": 5.137,
-        "model_mae": 29.489,
-        "persistence_mae": 31.199,
-        "samples": 942,
+        "best_baseline_mae": 30.488,
+        "improvement_over_best_baseline_pct": 3.944,
+        "model_mae": 29.286,
+        "persistence_mae": 30.488,
+        "samples": 825,
         "stations": 97,
-        "three_day_mean_mae": 31.086
+        "three_day_mean_mae": 30.959
       },
       "status": "experimental_small_edge",
       "temporal_holdout": {
-        "best_baseline_mae": 33.711,
-        "improvement_over_best_baseline_pct": 2.828,
-        "model_mae": 32.758,
-        "persistence_mae": 33.711,
-        "samples": 3285,
-        "stations": 469,
-        "three_day_mean_mae": 34.611
+        "best_baseline_mae": 33.963,
+        "improvement_over_best_baseline_pct": 2.546,
+        "model_mae": 33.098,
+        "persistence_mae": 33.963,
+        "samples": 3423,
+        "stations": 468,
+        "three_day_mean_mae": 34.565
       },
-      "training_rows": 397133
+      "training_rows": 413467
     },
     "3": {
-      "absolute_error_p90": 84.57,
+      "absolute_error_p90": 88.58,
       "anchor": "aqi_3day_mean",
       "forecast_enabled": true,
       "horizon_days": 3,
       "purge_hours": 96,
       "station_holdout": {
-        "best_baseline_mae": 32.927,
-        "improvement_over_best_baseline_pct": 1.74,
-        "model_mae": 32.354,
-        "persistence_mae": 35.784,
-        "samples": 917,
+        "best_baseline_mae": 33.552,
+        "improvement_over_best_baseline_pct": 3.224,
+        "model_mae": 32.47,
+        "persistence_mae": 34.697,
+        "samples": 799,
         "stations": 96,
-        "three_day_mean_mae": 32.927
+        "three_day_mean_mae": 33.552
       },
       "status": "experimental_small_edge",
       "temporal_holdout": {
-        "best_baseline_mae": 37.358,
-        "improvement_over_best_baseline_pct": 3.482,
-        "model_mae": 36.057,
-        "persistence_mae": 39.301,
-        "samples": 3174,
-        "stations": 468,
-        "three_day_mean_mae": 37.358
+        "best_baseline_mae": 37.545,
+        "improvement_over_best_baseline_pct": 2.112,
+        "model_mae": 36.752,
+        "persistence_mae": 39.434,
+        "samples": 3292,
+        "stations": 465,
+        "three_day_mean_mae": 37.545
       },
-      "training_rows": 375499
+      "training_rows": 391752
     }
   },
   "model": "HistGradientBoostingRegressor per horizon (absolute error, depth 2, 300 iterations, lr 0.05), delta shrunk 50% toward the chosen anchor",
