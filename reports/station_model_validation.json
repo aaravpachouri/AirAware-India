@@ -25,18 +25,18 @@
   "forecast_horizon_hours": 24,
   "minimum_required_improvement_pct": 5.0,
   "note": "Research estimate only; not official CPCB AQI or a regulatory 24-hour CPCB average.",
-  "samples": 300760,
+  "samples": 320076,
   "schema_version": 1,
   "source": "OpenAQ v3 station hourly sensor history",
   "station_gate_passed": false,
   "station_holdout": {
-    "best_baseline_mae": 22.025,
-    "improvement_over_best_baseline_pct": -11.662,
-    "model_mae": 24.594,
-    "persistence_mae": 22.025,
-    "samples": 662,
+    "best_baseline_mae": 20.265,
+    "improvement_over_best_baseline_pct": -13.392,
+    "model_mae": 22.979,
+    "persistence_mae": 20.265,
+    "samples": 529,
     "stations": 93,
-    "three_day_mean_mae": 26.361
+    "three_day_mean_mae": 25.106
   },
   "station_holdout_ids": [
     3409422,
@@ -135,18 +135,18 @@
     3410004,
     3410005
   ],
-  "stations": 474,
+  "stations": 475,
   "status": "baseline_not_beaten",
   "target": "AQI derived from the following 24-hour station window",
   "temporal_gate_passed": false,
   "temporal_holdout": {
-    "best_baseline_mae": 25.301,
-    "improvement_over_best_baseline_pct": -6.384,
-    "model_mae": 26.916,
-    "persistence_mae": 25.301,
-    "samples": 2511,
-    "stations": 452,
-    "three_day_mean_mae": 28.98
+    "best_baseline_mae": 24.691,
+    "improvement_over_best_baseline_pct": -9.961,
+    "model_mae": 27.15,
+    "persistence_mae": 24.691,
+    "samples": 2694,
+    "stations": 450,
+    "three_day_mean_mae": 28.586
   },
-  "temporal_split_utc": "2026-11-22T15:00:00+00:00"
+  "temporal_split_utc": "2026-11-24T06:00:00+00:00"
 }
