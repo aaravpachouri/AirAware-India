@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-07T10:26:05.205707Z",
+  "generated_at": "2026-12-08T03:45:32.584079Z",
   "window_days": 14,
   "logged_total": 1931,
-  "pending": 1418,
-  "scored": 513,
+  "pending": 1327,
+  "scored": 604,
   "note": "Experimental modelled-input forecasts, scored only against later sensor readings. Short rolling window; not a validation.",
-  "model_mae": 38.65,
-  "persistence_mae": 77.41,
-  "improvement_vs_persistence_pct": 50.1,
-  "model_beats_persistence_pct": 72.7,
-  "stations_scored": 287,
+  "model_mae": 38.6,
+  "persistence_mae": 84.23,
+  "improvement_vs_persistence_pct": 54.2,
+  "model_beats_persistence_pct": 74.3,
+  "stations_scored": 336,
   "first_target": "2026-12-04T07:00:00Z",
   "last_target": "2026-12-05T09:00:00Z"
 }
