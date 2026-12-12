@@ -3430,6 +3430,6 @@
   "stations_with_history": 485,
   "status": "insufficient_data",
   "target": "future 24-hour station AQI window; direct independent horizon",
-  "trained_at": "2026-12-11T20:05:57.773154+00:00",
+  "trained_at": "2026-12-12T18:47:26.863516+00:00",
   "validated_horizons_days": []
 }
