@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-11T21:19:36.927199Z",
+  "generated_at": "2026-12-12T20:00:27.780901Z",
   "window_days": 14,
-  "logged_total": 3385,
-  "pending": 2223,
+  "logged_total": 3870,
+  "pending": 2708,
   "scored": 1162,
   "note": "Experimental modelled-input forecasts, scored only against later sensor readings. Short rolling window; not a validation.",
   "model_mae": 37.95,
