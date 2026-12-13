@@ -28,80 +28,80 @@
   ],
   "forecast_enabled": true,
   "forecast_horizon_hours": 24,
-  "history_end_utc": "2026-12-10T05:00:00+00:00",
+  "history_end_utc": "2026-12-12T03:00:00+00:00",
   "history_start_utc": "2026-10-11T22:00:00+00:00",
   "leave_one_region_out": {
     "regions": [
       {
-        "best_baseline_mae": 69.505,
+        "best_baseline_mae": 69.777,
         "cluster": 0,
-        "improvement_pct": 35.283,
+        "improvement_pct": 30.766,
         "mean_lat": 24.3,
         "mean_lon": 81.2,
-        "model_mae": 44.982,
+        "model_mae": 48.309,
         "stations": 38
       },
       {
-        "best_baseline_mae": 46.846,
+        "best_baseline_mae": 48.458,
         "cluster": 1,
-        "improvement_pct": 4.593,
+        "improvement_pct": 15.944,
         "mean_lat": 18.2,
         "mean_lon": 78.4,
-        "model_mae": 44.694,
+        "model_mae": 40.732,
         "stations": 36
       },
       {
-        "best_baseline_mae": 42.424,
+        "best_baseline_mae": 43.254,
         "cluster": 2,
-        "improvement_pct": 14.758,
+        "improvement_pct": 15.102,
         "mean_lat": 25.9,
         "mean_lon": 91.9,
-        "model_mae": 36.163,
-        "stations": 16
+        "model_mae": 36.722,
+        "stations": 15
       },
       {
-        "best_baseline_mae": 80.126,
+        "best_baseline_mae": 82.358,
         "cluster": 3,
-        "improvement_pct": 16.948,
+        "improvement_pct": 15.68,
         "mean_lat": 28.7,
         "mean_lon": 77.1,
-        "model_mae": 66.546,
+        "model_mae": 69.444,
         "stations": 140
       },
       {
-        "best_baseline_mae": 31.592,
+        "best_baseline_mae": 31.201,
         "cluster": 4,
-        "improvement_pct": 28.557,
+        "improvement_pct": 27.521,
         "mean_lat": 12.9,
         "mean_lon": 77.5,
-        "model_mae": 22.57,
+        "model_mae": 22.614,
         "stations": 44
       },
       {
-        "best_baseline_mae": 70.098,
+        "best_baseline_mae": 69.404,
         "cluster": 5,
-        "improvement_pct": 41.667,
+        "improvement_pct": 40.81,
         "mean_lat": 23.8,
         "mean_lon": 86.0,
-        "model_mae": 40.89,
-        "stations": 67
+        "model_mae": 41.08,
+        "stations": 66
       },
       {
-        "best_baseline_mae": 50.267,
+        "best_baseline_mae": 49.46,
         "cluster": 6,
-        "improvement_pct": 38.298,
+        "improvement_pct": 36.577,
         "mean_lat": 19.1,
         "mean_lon": 73.4,
-        "model_mae": 31.016,
-        "stations": 65
+        "model_mae": 31.369,
+        "stations": 64
       },
       {
-        "best_baseline_mae": 55.207,
+        "best_baseline_mae": 55.124,
         "cluster": 7,
-        "improvement_pct": 7.782,
+        "improvement_pct": 7.935,
         "mean_lat": 24.4,
         "mean_lon": 74.2,
-        "model_mae": 50.911,
+        "model_mae": 50.75,
         "stations": 51
       }
     ],
@@ -112,106 +112,106 @@
   "note": "Experimental. Inputs are free modelled air-quality data (Open-Meteo/CAMS) at the station location, not the station's own sensors. Validated against sensor AQI on later dates and on unseen stations, but on only about nine test days of one season. In a leave-one-region-out stress test it beat the baselines in some regions and not others (see leave_one_region_out), so treat it as a rough estimate. Not an official CPCB forecast.",
   "schema_version": 1,
   "station_holdout": {
-    "best_baseline_mae": 49.544,
-    "calibrated_linear_mae": 49.544,
-    "improvement_over_best_baseline_pct": 21.348,
-    "model_mae": 38.968,
-    "persistence_mae": 62.539,
-    "samples": 628,
-    "stations": 95,
-    "three_day_mean_mae": 59.967
+    "best_baseline_mae": 49.28,
+    "calibrated_linear_mae": 49.28,
+    "improvement_over_best_baseline_pct": 23.475,
+    "model_mae": 37.712,
+    "persistence_mae": 62.499,
+    "samples": 609,
+    "stations": 94,
+    "three_day_mean_mae": 59.764
   },
   "stations": 479,
   "status": "experimental_modelled_input",
   "temporal_holdout": {
-    "best_baseline_mae": 59.703,
-    "calibrated_linear_mae": 59.703,
-    "improvement_over_best_baseline_pct": 33.637,
-    "model_mae": 39.621,
-    "persistence_mae": 76.611,
-    "samples": 2860,
-    "stations": 457,
-    "three_day_mean_mae": 72.308
+    "best_baseline_mae": 60.324,
+    "calibrated_linear_mae": 60.324,
+    "improvement_over_best_baseline_pct": 31.922,
+    "model_mae": 41.068,
+    "persistence_mae": 77.503,
+    "samples": 2880,
+    "stations": 454,
+    "three_day_mean_mae": 73.293
   },
-  "temporal_split_utc": "2026-11-25T11:00:00+00:00",
-  "training_rows": 337997,
+  "temporal_split_utc": "2026-11-25T16:00:00+00:00",
+  "training_rows": 340677,
   "within_region": [
     {
-      "best_baseline_mae": 54.621,
+      "best_baseline_mae": 57.1,
       "cluster": 0,
       "confidence": "standard",
-      "improvement_pct": 30.936,
+      "improvement_pct": 33.266,
       "mean_lat": 24.28,
       "mean_lon": 81.22,
-      "model_mae": 37.723,
+      "model_mae": 38.105,
       "stations": 39,
-      "test_samples": 43
+      "test_samples": 40
     },
     {
-      "best_baseline_mae": 86.577,
+      "best_baseline_mae": 86.334,
       "cluster": 1,
       "confidence": "standard",
-      "improvement_pct": 30.755,
+      "improvement_pct": 27.373,
       "mean_lat": 18.15,
       "mean_lon": 78.36,
-      "model_mae": 59.95,
+      "model_mae": 62.702,
       "stations": 40,
-      "test_samples": 37
+      "test_samples": 36
     },
     {
-      "best_baseline_mae": 73.079,
+      "best_baseline_mae": 73.171,
       "cluster": 3,
       "confidence": "standard",
-      "improvement_pct": 6.451,
+      "improvement_pct": 11.574,
       "mean_lat": 28.68,
       "mean_lon": 77.06,
-      "model_mae": 68.364,
+      "model_mae": 64.703,
       "stations": 140,
-      "test_samples": 188
+      "test_samples": 192
     },
     {
-      "best_baseline_mae": 32.067,
+      "best_baseline_mae": 31.554,
       "cluster": 4,
       "confidence": "standard",
-      "improvement_pct": 20.231,
+      "improvement_pct": 26.155,
       "mean_lat": 12.86,
       "mean_lon": 77.48,
-      "model_mae": 25.579,
+      "model_mae": 23.301,
       "stations": 51,
-      "test_samples": 54
+      "test_samples": 51
     },
     {
-      "best_baseline_mae": 59.405,
+      "best_baseline_mae": 56.338,
       "cluster": 5,
       "confidence": "standard",
-      "improvement_pct": 17.26,
+      "improvement_pct": 14.252,
       "mean_lat": 23.84,
       "mean_lon": 86.05,
-      "model_mae": 49.151,
+      "model_mae": 48.309,
       "stations": 73,
-      "test_samples": 72
+      "test_samples": 74
     },
     {
-      "best_baseline_mae": 37.609,
+      "best_baseline_mae": 36.67,
       "cluster": 6,
       "confidence": "standard",
-      "improvement_pct": 17.875,
+      "improvement_pct": 12.859,
       "mean_lat": 19.12,
       "mean_lon": 73.45,
-      "model_mae": 30.886,
+      "model_mae": 31.954,
       "stations": 67,
-      "test_samples": 62
+      "test_samples": 63
     },
     {
-      "best_baseline_mae": 75.056,
+      "best_baseline_mae": 73.77,
       "cluster": 7,
       "confidence": "standard",
-      "improvement_pct": 13.445,
+      "improvement_pct": 14.769,
       "mean_lat": 24.37,
       "mean_lon": 74.22,
-      "model_mae": 64.964,
+      "model_mae": 62.876,
       "stations": 52,
-      "test_samples": 72
+      "test_samples": 71
     }
   ]
 }
