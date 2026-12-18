@@ -8,201 +8,202 @@
   "gate": "beats best baseline (persistence, 3-day mean) on both holdouts AND beats the same model without weather on both holdouts",
   "horizons": {
     "1": {
-      "absolute_error_p90": 73.57,
+      "absolute_error_p90": 72.14,
       "anchor": "aqi_current",
-      "forecast_enabled": false,
+      "forecast_enabled": true,
       "horizon_days": 1,
       "purge_hours": 48,
       "same_split_without_weather": {
         "station": {
-          "best_baseline_mae": 25.724,
-          "improvement_over_best_baseline_pct": 2.402,
-          "model_mae": 25.106,
-          "persistence_mae": 25.724,
-          "samples": 654,
+          "best_baseline_mae": 26.734,
+          "improvement_over_best_baseline_pct": 1.108,
+          "model_mae": 26.438,
+          "persistence_mae": 26.734,
+          "samples": 926,
           "stations": 97,
-          "three_day_mean_mae": 28.594
+          "three_day_mean_mae": 30.365
         },
         "temporal": {
-          "best_baseline_mae": 29.381,
-          "improvement_over_best_baseline_pct": 1.409,
-          "model_mae": 28.967,
-          "persistence_mae": 29.381,
-          "samples": 4363,
-          "stations": 472,
-          "three_day_mean_mae": 33.8
+          "best_baseline_mae": 29.299,
+          "improvement_over_best_baseline_pct": 1.51,
+          "model_mae": 28.857,
+          "persistence_mae": 29.299,
+          "samples": 4576,
+          "stations": 473,
+          "three_day_mean_mae": 33.885
         }
       },
       "station_holdout": {
-        "best_baseline_mae": 25.724,
-        "improvement_over_best_baseline_pct": 3.473,
-        "model_mae": 24.831,
-        "persistence_mae": 25.724,
-        "samples": 654,
+        "best_baseline_mae": 26.734,
+        "improvement_over_best_baseline_pct": 2.443,
+        "model_mae": 26.081,
+        "persistence_mae": 26.734,
+        "samples": 926,
         "stations": 97,
-        "three_day_mean_mae": 28.594
+        "three_day_mean_mae": 30.365
       },
-      "status": "no_gain_from_weather",
+      "status": "experimental_small_edge",
       "temporal_holdout": {
-        "best_baseline_mae": 29.381,
-        "improvement_over_best_baseline_pct": 1.214,
-        "model_mae": 29.024,
-        "persistence_mae": 29.381,
-        "samples": 4363,
-        "stations": 472,
-        "three_day_mean_mae": 33.8
+        "best_baseline_mae": 29.299,
+        "improvement_over_best_baseline_pct": 1.834,
+        "model_mae": 28.761,
+        "persistence_mae": 29.299,
+        "samples": 4576,
+        "stations": 473,
+        "three_day_mean_mae": 33.885
       },
-      "test_days": 16,
-      "training_rows": 519317
+      "test_days": 15,
+      "training_rows": 537606
     },
     "2": {
-      "absolute_error_p90": 93.65,
+      "absolute_error_p90": 94.17,
       "anchor": "aqi_3day_mean",
       "forecast_enabled": true,
       "horizon_days": 2,
       "purge_hours": 72,
       "same_split_without_weather": {
         "station": {
-          "best_baseline_mae": 32.102,
-          "improvement_over_best_baseline_pct": 3.438,
-          "model_mae": 30.998,
-          "persistence_mae": 33.44,
-          "samples": 649,
+          "best_baseline_mae": 35.402,
+          "improvement_over_best_baseline_pct": 2.737,
+          "model_mae": 34.433,
+          "persistence_mae": 35.621,
+          "samples": 879,
           "stations": 97,
-          "three_day_mean_mae": 32.102
+          "three_day_mean_mae": 35.402
         },
         "temporal": {
-          "best_baseline_mae": 39.736,
-          "improvement_over_best_baseline_pct": 3.813,
-          "model_mae": 38.221,
-          "persistence_mae": 40.162,
-          "samples": 4261,
-          "stations": 471,
-          "three_day_mean_mae": 39.736
+          "best_baseline_mae": 40.246,
+          "improvement_over_best_baseline_pct": 4.018,
+          "model_mae": 38.629,
+          "persistence_mae": 40.474,
+          "samples": 4346,
+          "stations": 472,
+          "three_day_mean_mae": 40.246
         }
       },
       "station_holdout": {
-        "best_baseline_mae": 32.102,
-        "improvement_over_best_baseline_pct": 5.445,
-        "model_mae": 30.354,
-        "persistence_mae": 33.44,
-        "samples": 649,
+        "best_baseline_mae": 35.402,
+        "improvement_over_best_baseline_pct": 5.63,
+        "model_mae": 33.409,
+        "persistence_mae": 35.621,
+        "samples": 879,
         "stations": 97,
-        "three_day_mean_mae": 32.102
+        "three_day_mean_mae": 35.402
       },
       "status": "experimental_small_edge",
       "temporal_holdout": {
-        "best_baseline_mae": 39.736,
-        "improvement_over_best_baseline_pct": 4.018,
-        "model_mae": 38.14,
-        "persistence_mae": 40.162,
-        "samples": 4261,
-        "stations": 471,
-        "three_day_mean_mae": 39.736
+        "best_baseline_mae": 40.246,
+        "improvement_over_best_baseline_pct": 4.677,
+        "model_mae": 38.364,
+        "persistence_mae": 40.474,
+        "samples": 4346,
+        "stations": 472,
+        "three_day_mean_mae": 40.246
       },
       "test_days": 15,
-      "training_rows": 497133
+      "training_rows": 514557
     },
     "3": {
-      "absolute_error_p90": 100.85,
+      "absolute_error_p90": 98.36,
       "anchor": "aqi_3day_mean",
       "forecast_enabled": false,
       "horizon_days": 3,
       "purge_hours": 96,
       "same_split_without_weather": {
         "station": {
-          "best_baseline_mae": 34.432,
-          "improvement_over_best_baseline_pct": 2.285,
-          "model_mae": 33.646,
-          "persistence_mae": 37.383,
-          "samples": 643,
+          "best_baseline_mae": 37.612,
+          "improvement_over_best_baseline_pct": 2.429,
+          "model_mae": 36.698,
+          "persistence_mae": 40.766,
+          "samples": 874,
           "stations": 97,
-          "three_day_mean_mae": 34.432
+          "three_day_mean_mae": 37.612
         },
         "temporal": {
-          "best_baseline_mae": 42.51,
-          "improvement_over_best_baseline_pct": 3.021,
-          "model_mae": 41.226,
-          "persistence_mae": 46.235,
-          "samples": 4090,
-          "stations": 470,
-          "three_day_mean_mae": 42.51
+          "best_baseline_mae": 43.109,
+          "improvement_over_best_baseline_pct": 3.88,
+          "model_mae": 41.436,
+          "persistence_mae": 46.528,
+          "samples": 4243,
+          "stations": 469,
+          "three_day_mean_mae": 43.109
         }
       },
       "station_holdout": {
-        "best_baseline_mae": 34.432,
-        "improvement_over_best_baseline_pct": 3.536,
-        "model_mae": 33.215,
-        "persistence_mae": 37.383,
-        "samples": 643,
+        "best_baseline_mae": 37.612,
+        "improvement_over_best_baseline_pct": 3.712,
+        "model_mae": 36.216,
+        "persistence_mae": 40.766,
+        "samples": 874,
         "stations": 97,
-        "three_day_mean_mae": 34.432
+        "three_day_mean_mae": 37.612
       },
       "status": "no_gain_from_weather",
       "temporal_holdout": {
-        "best_baseline_mae": 42.51,
-        "improvement_over_best_baseline_pct": 2.332,
-        "model_mae": 41.519,
-        "persistence_mae": 46.235,
-        "samples": 4090,
-        "stations": 470,
-        "three_day_mean_mae": 42.51
+        "best_baseline_mae": 43.109,
+        "improvement_over_best_baseline_pct": 3.294,
+        "model_mae": 41.689,
+        "persistence_mae": 46.528,
+        "samples": 4243,
+        "stations": 469,
+        "three_day_mean_mae": 43.109
       },
       "test_days": 15,
-      "training_rows": 476637
+      "training_rows": 492950
     },
     "4": {
-      "absolute_error_p90": 100.41,
+      "absolute_error_p90": 98.55,
       "anchor": "aqi_3day_mean",
       "forecast_enabled": false,
       "horizon_days": 4,
       "purge_hours": 120,
       "same_split_without_weather": {
         "station": {
-          "best_baseline_mae": 35.074,
-          "improvement_over_best_baseline_pct": 3.338,
-          "model_mae": 33.903,
-          "persistence_mae": 38.825,
-          "samples": 648,
+          "best_baseline_mae": 37.959,
+          "improvement_over_best_baseline_pct": 2.196,
+          "model_mae": 37.126,
+          "persistence_mae": 42.634,
+          "samples": 873,
           "stations": 97,
-          "three_day_mean_mae": 35.074
+          "three_day_mean_mae": 37.959
         },
         "temporal": {
-          "best_baseline_mae": 43.149,
-          "improvement_over_best_baseline_pct": 2.989,
-          "model_mae": 41.859,
-          "persistence_mae": 47.804,
-          "samples": 3914,
-          "stations": 466,
-          "three_day_mean_mae": 43.149
+          "best_baseline_mae": 43.485,
+          "improvement_over_best_baseline_pct": 3.962,
+          "model_mae": 41.762,
+          "persistence_mae": 48.239,
+          "samples": 4132,
+          "stations": 468,
+          "three_day_mean_mae": 43.485
         }
       },
       "station_holdout": {
-        "best_baseline_mae": 35.074,
-        "improvement_over_best_baseline_pct": 4.152,
-        "model_mae": 33.617,
-        "persistence_mae": 38.825,
-        "samples": 648,
+        "best_baseline_mae": 37.959,
+        "improvement_over_best_baseline_pct": 3.659,
+        "model_mae": 36.571,
+        "persistence_mae": 42.634,
+        "samples": 873,
         "stations": 97,
-        "three_day_mean_mae": 35.074
+        "three_day_mean_mae": 37.959
       },
       "status": "no_gain_from_weather",
       "temporal_holdout": {
-        "best_baseline_mae": 43.149,
-        "improvement_over_best_baseline_pct": 1.64,
-        "model_mae": 42.441,
-        "persistence_mae": 47.804,
-        "samples": 3914,
-        "stations": 466,
-        "three_day_mean_mae": 43.149
+        "best_baseline_mae": 43.485,
+        "improvement_over_best_baseline_pct": 3.11,
+        "model_mae": 42.132,
+        "persistence_mae": 48.239,
+        "samples": 4132,
+        "stations": 468,
+        "three_day_mean_mae": 43.485
       },
       "test_days": 14,
-      "training_rows": 465710
+      "training_rows": 481072
     }
   },
   "model": "HistGradientBoostingRegressor per horizon (absolute error, depth 2, 300 iterations, lr 0.05), delta shrunk 50% toward the chosen anchor",
   "note": "Experimental research estimate on only about nine test days of one season. Not an official CPCB forecast.",
   "published_horizons": [
+    1,
     2
   ],
   "schema_version": 1,
