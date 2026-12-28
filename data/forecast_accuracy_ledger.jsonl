@@ -7587,7 +7587,7 @@
 {"station_id":3409320,"issued_at":"2026-12-22T20:00:00Z","target_at":"2026-12-23T20:00:00Z","predicted":173.4,"persistence":330.5,"logged_at":"2026-12-22T20:48:10.248402Z","live":true,"actual":null}
 {"station_id":3409321,"issued_at":"2026-12-22T20:00:00Z","target_at":"2026-12-23T20:00:00Z","predicted":149.3,"persistence":315.5,"logged_at":"2026-12-22T20:48:10.248402Z","live":true,"actual":null}
 {"station_id":3409322,"issued_at":"2026-12-22T20:00:00Z","target_at":"2026-12-23T20:00:00Z","predicted":136.4,"persistence":108.2,"logged_at":"2026-12-22T20:48:10.248402Z","live":true,"actual":null}
-{"station_id":3409323,"issued_at":"2026-12-22T20:00:00Z","target_at":"2026-12-23T20:00:00Z","predicted":129.8,"persistence":134.1,"logged_at":"2026-12-22T20:48:10.248402Z","live":true,"actual":null}
+{"station_id":3409323,"issued_at":"2026-12-22T20:00:00Z","target_at":"2026-12-23T20:00:00Z","predicted":129.8,"persistence":134.1,"logged_at":"2026-12-22T20:48:10.248402Z","live":true,"actual":159.9}
 {"station_id":3409329,"issued_at":"2026-12-22T20:00:00Z","target_at":"2026-12-23T20:00:00Z","predicted":144.8,"persistence":108.2,"logged_at":"2026-12-22T20:48:10.248402Z","live":true,"actual":null}
 {"station_id":3409335,"issued_at":"2026-12-22T20:00:00Z","target_at":"2026-12-23T20:00:00Z","predicted":86.9,"persistence":80.9,"logged_at":"2026-12-22T20:48:10.248402Z","live":true,"actual":null}
 {"station_id":3409336,"issued_at":"2026-12-22T20:00:00Z","target_at":"2026-12-23T20:00:00Z","predicted":153.7,"persistence":81.5,"logged_at":"2026-12-22T20:48:10.248402Z","live":true,"actual":null}
