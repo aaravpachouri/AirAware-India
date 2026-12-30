@@ -69,12 +69,12 @@
         "stations": 115
       },
       {
-        "best_baseline_mae": 38.698,
+        "best_baseline_mae": 38.606,
         "cluster": 4,
-        "improvement_pct": 34.771,
+        "improvement_pct": 34.64,
         "mean_lat": 12.9,
         "mean_lon": 77.5,
-        "model_mae": 25.242,
+        "model_mae": 25.233,
         "stations": 39
       },
       {
@@ -124,17 +124,17 @@
   "stations": 479,
   "status": "experimental_modelled_input",
   "temporal_holdout": {
-    "best_baseline_mae": 62.091,
-    "calibrated_linear_mae": 62.091,
-    "improvement_over_best_baseline_pct": 25.079,
-    "model_mae": 46.519,
-    "persistence_mae": 78.102,
-    "samples": 3656,
+    "best_baseline_mae": 62.067,
+    "calibrated_linear_mae": 62.067,
+    "improvement_over_best_baseline_pct": 25.071,
+    "model_mae": 46.506,
+    "persistence_mae": 78.07,
+    "samples": 3658,
     "stations": 429,
-    "three_day_mean_mae": 73.276
+    "three_day_mean_mae": 73.251
   },
   "temporal_split_utc": "2026-12-09T23:00:00+00:00",
-  "training_rows": 429933,
+  "training_rows": 429988,
   "within_region": [
     {
       "best_baseline_mae": 56.62,
