@@ -1,8 +1,8 @@
 {
   "failed_steps": [],
-  "generated_at": "2026-12-30T08:49:42Z",
-  "last_run_at": "2026-12-30T08:49:42Z",
-  "last_success_at": "2026-12-30T08:49:42Z",
+  "generated_at": "2026-12-31T02:51:11Z",
+  "last_run_at": "2026-12-31T02:51:11Z",
+  "last_success_at": "2026-12-31T02:51:11Z",
   "models": {
     "multiday": {
       "2": {
@@ -12,17 +12,17 @@
       },
       "3": {
         "first_published": "2026-12-03T16:40:18Z",
-        "last_passed": "2026-12-30T08:49:42Z"
+        "last_passed": "2026-12-31T02:51:11Z"
       }
     },
     "weather_multiday": {
       "1": {
         "first_published": "2026-12-18T10:45:40Z",
-        "last_passed": "2026-12-30T08:49:42Z"
+        "last_passed": "2026-12-31T02:51:11Z"
       },
       "2": {
         "first_published": "2026-12-17T16:28:44Z",
-        "last_passed": "2026-12-30T08:49:42Z"
+        "last_passed": "2026-12-31T02:51:11Z"
       },
       "3": {
         "first_published": "2026-12-22T01:49:51Z",
@@ -39,24 +39,24 @@
   },
   "overall": "healthy",
   "policy": "Models publish only when they beat the baselines on the chronological and unseen-station holdouts; a previously published horizon that stops passing is kept for 7 days, then retired. Research estimates, not official CPCB forecasts.",
-  "run_url": "https://github.com/aaravpachouri/AirAware-India/actions/runs/52715095516",
+  "run_url": "https://github.com/aaravpachouri/AirAware-India/actions/runs/52889320656",
   "schema_version": 1,
   "steps": {
     "ingestion_health": {
-      "finished_at": "2026-12-30T10:10:42Z",
-      "last_ok_at": "2026-12-30T10:10:42Z",
+      "finished_at": "2026-12-31T04:06:30Z",
+      "last_ok_at": "2026-12-31T04:06:30Z",
       "seconds": 0.0,
-      "sensor_ingest_age_hours": 0.0,
+      "sensor_ingest_age_hours": 18.0,
       "status": "ok"
     },
     "live_ledger": {
-      "finished_at": "2026-12-30T08:53:33Z",
+      "finished_at": "2026-12-31T02:54:14Z",
       "improvement_vs_persistence_pct": 42.8,
-      "last_ok_at": "2026-12-30T08:53:33Z",
-      "logged": 485,
+      "last_ok_at": "2026-12-31T02:54:14Z",
+      "logged": 0,
       "pending": 4576,
       "scored": 2282,
-      "seconds": 35.6,
+      "seconds": 20.6,
       "status": "ok"
     },
     "modelled_inputs": {
@@ -66,19 +66,19 @@
         "hours": 2184,
         "updated": 485
       },
-      "finished_at": "2026-12-30T08:52:57Z",
+      "finished_at": "2026-12-31T02:53:54Z",
       "gate": {
         "forecast_enabled": true,
         "stations": 16.687,
         "status": "experimental_modelled_input",
         "temporal": 25.071
       },
-      "last_ok_at": "2026-12-30T08:52:57Z",
-      "seconds": 195.2,
+      "last_ok_at": "2026-12-31T02:53:54Z",
+      "seconds": 162.8,
       "status": "ok"
     },
     "station_multiday": {
-      "finished_at": "2026-12-30T08:54:32Z",
+      "finished_at": "2026-12-31T02:55:00Z",
       "horizons": {
         "2": {
           "station_pct": 3.348,
@@ -91,7 +91,7 @@
           "temporal_pct": 0.376
         }
       },
-      "last_ok_at": "2026-12-30T08:54:32Z",
+      "last_ok_at": "2026-12-31T02:55:00Z",
       "published": [
         3
       ],
@@ -99,7 +99,7 @@
         2
       ],
       "retired": [],
-      "seconds": 59.2,
+      "seconds": 46.3,
       "status": "ok"
     },
     "weather_inputs": {
@@ -107,15 +107,15 @@
       "cells_total": 225,
       "cells_updated": 225,
       "coverage": 1.0,
-      "end_day": "2026-12-28",
-      "finished_at": "2026-12-30T10:08:11Z",
-      "last_ok_at": "2026-12-30T10:08:11Z",
+      "end_day": "2026-12-29",
+      "finished_at": "2026-12-31T04:04:17Z",
+      "last_ok_at": "2026-12-31T04:04:17Z",
       "rate_limited": false,
-      "seconds": 4419.2,
+      "seconds": 4156.6,
       "status": "ok"
     },
     "weather_multiday": {
-      "finished_at": "2026-12-30T10:10:42Z",
+      "finished_at": "2026-12-31T04:06:30Z",
       "horizons": {
         "1": {
           "station_pct": 3.417,
@@ -138,7 +138,7 @@
           "temporal_pct": -1.012
         }
       },
-      "last_ok_at": "2026-12-30T10:10:42Z",
+      "last_ok_at": "2026-12-31T04:06:30Z",
       "published": [
         1,
         2
@@ -147,7 +147,7 @@
         4
       ],
       "retired": [],
-      "seconds": 150.8,
+      "seconds": 133.1,
       "status": "ok"
     }
   },

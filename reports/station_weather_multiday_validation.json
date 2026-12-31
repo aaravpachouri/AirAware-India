@@ -198,7 +198,7 @@
         "three_day_mean_mae": 40.044
       },
       "test_days": 16,
-      "training_rows": 573630
+      "training_rows": 573752
     }
   },
   "model": "HistGradientBoostingRegressor per horizon (absolute error, depth 2, 300 iterations, lr 0.05), delta shrunk 50% toward the chosen anchor",
