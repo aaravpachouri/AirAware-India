@@ -1,8 +1,8 @@
 {
   "failed_steps": [],
-  "generated_at": "2027-01-01T16:36:24Z",
-  "last_run_at": "2027-01-01T16:36:24Z",
-  "last_success_at": "2027-01-01T16:36:24Z",
+  "generated_at": "2027-01-02T08:41:43Z",
+  "last_run_at": "2027-01-02T08:41:43Z",
+  "last_success_at": "2027-01-02T08:41:43Z",
   "models": {
     "multiday": {
       "2": {
@@ -19,11 +19,11 @@
     "weather_multiday": {
       "1": {
         "first_published": "2026-12-18T10:45:40Z",
-        "last_passed": "2027-01-01T16:36:24Z"
+        "last_passed": "2027-01-02T08:41:43Z"
       },
       "2": {
         "first_published": "2026-12-17T16:28:44Z",
-        "last_passed": "2027-01-01T16:36:24Z"
+        "last_passed": "2027-01-02T08:41:43Z"
       },
       "3": {
         "first_published": "2026-12-22T01:49:51Z",
@@ -40,66 +40,66 @@
   },
   "overall": "healthy",
   "policy": "Models publish only when they beat the baselines on the chronological and unseen-station holdouts; a previously published horizon that stops passing is kept for 7 days, then retired. Research estimates, not official CPCB forecasts.",
-  "run_url": "https://github.com/aaravpachouri/AirAware-India/actions/runs/53166894202",
+  "run_url": "https://github.com/aaravpachouri/AirAware-India/actions/runs/53273618000",
   "schema_version": 1,
   "steps": {
     "ingestion_health": {
-      "finished_at": "2027-01-01T16:57:02Z",
-      "last_ok_at": "2027-01-01T16:57:02Z",
+      "finished_at": "2027-01-02T09:47:59Z",
+      "last_ok_at": "2027-01-02T09:47:59Z",
       "seconds": 0.0,
-      "sensor_ingest_age_hours": 31.9,
+      "sensor_ingest_age_hours": 0.0,
       "status": "ok"
     },
     "live_ledger": {
-      "finished_at": "2027-01-01T16:39:30Z",
-      "improvement_vs_persistence_pct": 39.3,
-      "last_ok_at": "2027-01-01T16:39:30Z",
-      "logged": 0,
-      "pending": 4967,
-      "scored": 1550,
-      "seconds": 20.7,
+      "finished_at": "2027-01-02T08:44:47Z",
+      "improvement_vs_persistence_pct": 38.6,
+      "last_ok_at": "2027-01-02T08:44:47Z",
+      "logged": 485,
+      "pending": 5359,
+      "scored": 1643,
+      "seconds": 23.6,
       "status": "ok"
     },
     "modelled_inputs": {
       "fetch": {
-        "end": "2027-01-01T23:00",
+        "end": "2027-01-02T23:00",
         "failed_batches": 0,
-        "hours": 2232,
+        "hours": 2256,
         "updated": 485
       },
-      "finished_at": "2027-01-01T16:39:09Z",
+      "finished_at": "2027-01-02T08:44:24Z",
       "gate": {
         "forecast_enabled": true,
         "stations": 16.687,
         "status": "experimental_modelled_input",
-        "temporal": 25.071
+        "temporal": 25.07
       },
-      "last_ok_at": "2027-01-01T16:39:09Z",
-      "seconds": 165.3,
+      "last_ok_at": "2027-01-02T08:44:24Z",
+      "seconds": 161.0,
       "status": "ok"
     },
     "station_multiday": {
-      "finished_at": "2027-01-01T16:40:08Z",
+      "finished_at": "2027-01-02T08:45:25Z",
       "horizons": {
         "2": {
-          "station_pct": 3.401,
+          "station_pct": 3.17,
           "status": "baseline_not_beaten",
-          "temporal_pct": -1.174
+          "temporal_pct": -0.866
         },
         "3": {
-          "station_pct": 3.293,
+          "station_pct": 3.607,
           "status": "baseline_not_beaten",
-          "temporal_pct": -2.294
+          "temporal_pct": -6.407
         }
       },
-      "last_ok_at": "2027-01-01T16:40:08Z",
+      "last_ok_at": "2027-01-02T08:45:25Z",
       "published": [],
       "retained": [
         3,
         2
       ],
       "retired": [],
-      "seconds": 38.5,
+      "seconds": 38.1,
       "status": "ok"
     },
     "weather_inputs": {
@@ -107,38 +107,38 @@
       "cells_total": 225,
       "cells_updated": 225,
       "coverage": 1.0,
-      "end_day": "2026-12-30",
-      "finished_at": "2027-01-01T16:55:02Z",
-      "last_ok_at": "2027-01-01T16:55:02Z",
+      "end_day": "2026-12-31",
+      "finished_at": "2027-01-02T09:45:55Z",
+      "last_ok_at": "2027-01-02T09:45:55Z",
       "rate_limited": false,
-      "seconds": 894.2,
+      "seconds": 3629.8,
       "status": "ok"
     },
     "weather_multiday": {
-      "finished_at": "2027-01-01T16:57:02Z",
+      "finished_at": "2027-01-02T09:47:59Z",
       "horizons": {
         "1": {
-          "station_pct": 3.551,
+          "station_pct": 3.608,
           "status": "experimental_small_edge",
-          "temporal_pct": 3.634
+          "temporal_pct": 3.72
         },
         "2": {
-          "station_pct": 3.703,
+          "station_pct": 3.787,
           "status": "experimental_small_edge",
-          "temporal_pct": 2.425
+          "temporal_pct": 1.854
         },
         "3": {
-          "station_pct": 1.508,
+          "station_pct": 1.796,
           "status": "baseline_not_beaten",
-          "temporal_pct": -0.296
+          "temporal_pct": -0.297
         },
         "4": {
-          "station_pct": 2.555,
+          "station_pct": 2.323,
           "status": "baseline_not_beaten",
-          "temporal_pct": -0.777
+          "temporal_pct": -0.769
         }
       },
-      "last_ok_at": "2027-01-01T16:57:02Z",
+      "last_ok_at": "2027-01-02T09:47:59Z",
       "published": [
         1,
         2
@@ -147,7 +147,7 @@
         4
       ],
       "retired": [],
-      "seconds": 119.3,
+      "seconds": 123.8,
       "status": "ok"
     }
   },
